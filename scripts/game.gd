@@ -1,6 +1,9 @@
 extends Node2D
 ## Hezar Shahr - core gameplay (Zuma-style marble shooter).
 ## Everything is drawn in code so the prototype runs with zero art assets.
+## The play area is a fixed 720x1280 "safe zone" centered on screen. The field
+## image is drawn "cover" style behind it, so wider/taller screens (iPad, tall
+## phones) show extra scenery instead of black bars.
 
 const R := 24.0
 const D := 48.0
@@ -12,6 +15,10 @@ const BOMB_RADIUS := 130.0
 const CHARGE_NEEDED := 100.0
 const CHARGE_PER_BALL := 6.0
 const HOLE_MARGIN := 20.0
+
+# Field (background image). A level can override it with a "field" key.
+const FIELD_DEFAULT := "res://assets/fields/Tehran_field.webp"
+const FIELD_DIM := 0.55  # how much the level colour dims the image (0..1)
 
 enum State { MENU, PLAY, WIN, LOSE }
 
@@ -48,7 +55,13 @@ var slow_t := 0.0
 var aim_target := Vector2(360, 400)
 var effects: Array = []
 
+# field background
+var bg_node: Node2D
+var field_tex: Texture2D = null
+var field_cache := {}
+
 # ui
+var ui_layer: CanvasLayer
 var root_ctrl: Control
 var title_label: Label
 var score_label: Label
@@ -63,13 +76,80 @@ var ov_btn: Button
 
 func _ready() -> void:
 	randomize()
+	# Camera keeps the 720x1280 play area centered; extra screen space shows scenery.
+	var cam := Camera2D.new()
+	cam.position = VIEW * 0.5
+	add_child(cam)
+	# Background node draws behind this node's own _draw(). Mipmaps keep the
+	# big image smooth when it is scaled down.
+	bg_node = Node2D.new()
+	bg_node.show_behind_parent = true
+	bg_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	bg_node.draw.connect(_draw_field)
+	add_child(bg_node)
+
 	levels = LevelData.tehran()
 	cards = Cards.list()
 	level = levels[0]
+	_load_field()
 	_build_path(LevelData.path_for(level), level.sub)
 	_build_ui()
 	_select_card(0)
+	get_viewport().size_changed.connect(_on_resize)
+	_on_resize()
 	_show_overlay("هزار شهر", "فصل ۱ — تهران", "شروع")
+
+
+# ---------------------------------------------------------------- field / screen
+
+func _visible_rect() -> Rect2:
+	var vp := get_viewport_rect().size
+	return Rect2(VIEW * 0.5 - vp * 0.5, vp)
+
+
+func _to_world(p: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * p
+
+
+func _on_resize() -> void:
+	ui_layer.offset = (get_viewport_rect().size - VIEW) * 0.5
+	bg_node.queue_redraw()
+
+
+func _make_field_tex(path: String) -> Texture2D:
+	if not ResourceLoader.exists(path):
+		return null
+	var src = load(path)
+	if src == null:
+		return null
+	var img: Image = src.get_image()
+	if img == null:
+		return src
+	if img.is_compressed():
+		img.decompress()
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _load_field() -> void:
+	var path: String = level.get("field", FIELD_DEFAULT)
+	if not field_cache.has(path):
+		field_cache[path] = _make_field_tex(path)
+	field_tex = field_cache[path]
+	if bg_node != null:
+		bg_node.queue_redraw()
+
+
+func _draw_field() -> void:
+	if field_tex == null:
+		return
+	var area := _visible_rect()
+	var ts := field_tex.get_size()
+	var s := maxf(area.size.x / ts.x, area.size.y / ts.y)
+	var sz := ts * s
+	bg_node.draw_texture_rect(field_tex, Rect2(VIEW * 0.5 - sz * 0.5, sz), false)
+	var bg: Color = level.bg
+	bg_node.draw_rect(area.grow(4.0), Color(bg.r, bg.g, bg.b, FIELD_DIM))
 
 
 # ---------------------------------------------------------------- path
@@ -127,6 +207,7 @@ func closest_d(p: Vector2) -> float:
 func start_level(i: int) -> void:
 	level_idx = i
 	level = levels[i]
+	_load_field()
 	_build_path(LevelData.path_for(level), level.sub)
 	chain.clear()
 	queue.clear()
@@ -314,7 +395,7 @@ func _update_shot(dt: float) -> void:
 		return
 	shot.pos = shot.pos + shot.vel * dt
 	var p: Vector2 = shot.pos
-	if p.x < -60.0 or p.x > VIEW.x + 60.0 or p.y < -60.0 or p.y > VIEW.y + 60.0:
+	if not _visible_rect().grow(60.0).has_point(p):
 		shot = null
 		return
 	var best := -1
@@ -411,13 +492,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state != State.PLAY:
 		return
 	if event is InputEventMouseMotion:
-		aim_target = event.position
+		aim_target = _to_world(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		aim_target = event.position
-		if event.position.distance_to(SHOOTER_POS) < 50.0:
+		var wp := _to_world(event.position)
+		aim_target = wp
+		if wp.distance_to(SHOOTER_POS) < 50.0:
 			swap_balls()
 		else:
-			shoot(event.position)
+			shoot(wp)
 
 
 # ---------------------------------------------------------------- drawing
@@ -451,13 +533,14 @@ func _draw_ball(p: Vector2, c: int, sc: float = 1.0) -> void:
 
 func _draw() -> void:
 	var bg: Color = level.bg
-	draw_rect(Rect2(Vector2.ZERO, VIEW), bg)
-	# Alborz silhouette + ground
-	var mount := PackedVector2Array([
-		Vector2(0, 930), Vector2(110, 850), Vector2(200, 905), Vector2(330, 790),
-		Vector2(440, 900), Vector2(560, 830), Vector2(720, 910), Vector2(720, 1280), Vector2(0, 1280)])
-	draw_colored_polygon(mount, bg.lightened(0.07))
-	draw_rect(Rect2(0, 1040, VIEW.x, 240), bg.darkened(0.2))
+	if field_tex == null:
+		# Fallback when the field image is missing: flat colour + Alborz silhouette.
+		draw_rect(Rect2(-VIEW, VIEW * 3.0), bg)
+		var mount := PackedVector2Array([
+			Vector2(0, 930), Vector2(110, 850), Vector2(200, 905), Vector2(330, 790),
+			Vector2(440, 900), Vector2(560, 830), Vector2(720, 910), Vector2(720, 1280), Vector2(0, 1280)])
+		draw_colored_polygon(mount, bg.lightened(0.07))
+		draw_rect(Rect2(0, 1040, VIEW.x, 240), bg.darkened(0.2))
 
 	# track
 	if pts.size() > 1:
@@ -538,12 +621,13 @@ func _label(text: String, pos: Vector2, size: Vector2, fsize: int, align: int) -
 
 
 func _build_ui() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
+	# The layer is shifted in _on_resize() so the 720x1280 UI stays centered.
+	ui_layer = CanvasLayer.new()
+	add_child(ui_layer)
 	root_ctrl = Control.new()
 	root_ctrl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(root_ctrl)
+	ui_layer.add_child(root_ctrl)
 	# Optional Persian font: drop Vazirmatn.ttf into assets/fonts/
 	if ResourceLoader.exists("res://assets/fonts/Vazirmatn.ttf"):
 		var th := Theme.new()
