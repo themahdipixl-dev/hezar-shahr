@@ -18,7 +18,7 @@ const HOLE_MARGIN := 20.0
 
 # Field (background image). A level can override it with a "field" key.
 const FIELD_DEFAULT := "res://assets/fields/Tehran_field.webp"
-const FIELD_DIM := 0.55  # how much the level colour dims the image (0..1)
+const FIELD_WIDTH := 1470.0  # width of the field image in play-area units (bigger = more zoom)
 
 enum State { MENU, PLAY, WIN, LOSE }
 
@@ -145,11 +145,10 @@ func _draw_field() -> void:
 		return
 	var area := _visible_rect()
 	var ts := field_tex.get_size()
-	var s := maxf(area.size.x / ts.x, area.size.y / ts.y)
+	# Fixed zoom (FIELD_WIDTH), but never smaller than needed to cover the screen.
+	var s := maxf(FIELD_WIDTH / ts.x, maxf(area.size.x / ts.x, area.size.y / ts.y))
 	var sz := ts * s
 	bg_node.draw_texture_rect(field_tex, Rect2(VIEW * 0.5 - sz * 0.5, sz), false)
-	var bg: Color = level.bg
-	bg_node.draw_rect(area.grow(4.0), Color(bg.r, bg.g, bg.b, FIELD_DIM))
 
 
 # ---------------------------------------------------------------- path
