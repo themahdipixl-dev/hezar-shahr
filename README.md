@@ -7,7 +7,6 @@ Marble shooter where every season is an Iranian city and you build the army with
 2. Import `project.godot` and press F5.
 
 The main scene is `scenes/main.tscn`, which runs `scripts/game.gd`.
-(`main.tscn` / `main.gd` in the repo root are the original single-level prototype, kept for reference.)
 
 ## Controls
 - Tap / click: shoot
