@@ -19,6 +19,7 @@ var palette: Array[Color] = [
 var bg_color := Color("#efe6d8")
 var track_color := Color("#d9ccb6")
 var ink := Color("#5b4a3a")
+var field_tex: Texture2D = preload("res://assets/fields/Tehran_field.webp")
 
 
 class Ball:
@@ -219,7 +220,7 @@ func _draw_ball(p: Vector2, c: int, scale_f := 1.0) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(720, 1280)), bg_color)
+	draw_texture_rect(field_tex, Rect2(Vector2.ZERO, Vector2(720, 1280)), false)
 	draw_polyline(pts, track_color, D + 16.0, true)
 	var end_p := pts[pts.size() - 1]
 	draw_circle(end_p, 44.0, Color("#8c7b64"))
