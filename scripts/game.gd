@@ -18,7 +18,9 @@ const HOLE_MARGIN := 20.0
 
 # Field (background image). A level can override it with a "field" key.
 const FIELD_DEFAULT := "res://assets/fields/Tehran_field.webp"
-const FIELD_WIDTH := 1470.0  # width of the field image in play-area units (bigger = more zoom)
+# Width of the field image in play-area units (bigger = more zoom).
+# 1480 matches the reference screenshot: ~48.6% of the image width is visible.
+const FIELD_WIDTH := 1480.0
 
 enum State { MENU, PLAY, WIN, LOSE }
 
@@ -84,6 +86,7 @@ func _ready() -> void:
 	# big image smooth when it is scaled down.
 	bg_node = Node2D.new()
 	bg_node.show_behind_parent = true
+	bg_node.modulate = Color.WHITE # never tint/darken the field image
 	bg_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	bg_node.draw.connect(_draw_field)
 	add_child(bg_node)
@@ -148,7 +151,7 @@ func _draw_field() -> void:
 	# Fixed zoom (FIELD_WIDTH), but never smaller than needed to cover the screen.
 	var s := maxf(FIELD_WIDTH / ts.x, maxf(area.size.x / ts.x, area.size.y / ts.y))
 	var sz := ts * s
-	bg_node.draw_texture_rect(field_tex, Rect2(VIEW * 0.5 - sz * 0.5, sz), false)
+	bg_node.draw_texture_rect(field_tex, Rect2(VIEW * 0.5 - sz * 0.5, sz), false, Color.WHITE)
 
 
 # ---------------------------------------------------------------- path
@@ -541,14 +544,15 @@ func _draw() -> void:
 		draw_colored_polygon(mount, bg.lightened(0.07))
 		draw_rect(Rect2(0, 1040, VIEW.x, 240), bg.darkened(0.2))
 
-	# track
+	# track: a light, translucent lane so the field image stays bright
+	# (no dark outline / dark fill on top of the picture).
 	if pts.size() > 1:
 		var track_col: Color = level.track
-		draw_polyline(pts, track_col.darkened(0.3), 66.0, true)
-		draw_polyline(pts, track_col, 58.0, true)
+		var lane := track_col.lightened(0.6)
+		draw_polyline(pts, Color(lane, 0.20), 60.0, true)
 		var hole := pts[pts.size() - 1]
-		draw_circle(hole, 46.0, Color("1E1B20"))
-		draw_arc(hole, 46.0, 0.0, TAU, 32, track_col.lightened(0.15), 5.0)
+		draw_circle(hole, 46.0, Color(1, 1, 1, 0.16))
+		draw_arc(hole, 46.0, 0.0, TAU, 32, Color(1, 1, 1, 0.55), 5.0)
 
 	for b in chain:
 		if b.d > -R:
@@ -659,7 +663,7 @@ func _build_ui() -> void:
 	overlay = Panel.new()
 	overlay.position = Vector2(60, 380)
 	overlay.size = Vector2(600, 440)
-	overlay.add_theme_stylebox_override("panel", _flat(Color("2A2530")))
+	overlay.add_theme_stylebox_override("panel", _flat(Color(0.165, 0.145, 0.188, 0.72)))
 	root_ctrl.add_child(overlay)
 	ov_title = _label("", Vector2(0, 60), Vector2(600, 80), 54, HORIZONTAL_ALIGNMENT_CENTER)
 	ov_sub = _label("", Vector2(0, 170), Vector2(600, 50), 30, HORIZONTAL_ALIGNMENT_CENTER)
