@@ -544,12 +544,12 @@ func _draw() -> void:
 
 	# track
 	if pts.size() > 1:
-		var tr: Color = level.track
-		draw_polyline(pts, tr.darkened(0.3), 66.0, true)
-		draw_polyline(pts, tr, 58.0, true)
+		var track_col: Color = level.track
+		draw_polyline(pts, track_col.darkened(0.3), 66.0, true)
+		draw_polyline(pts, track_col, 58.0, true)
 		var hole := pts[pts.size() - 1]
 		draw_circle(hole, 46.0, Color("1E1B20"))
-		draw_arc(hole, 46.0, 0.0, TAU, 32, tr.lightened(0.15), 5.0)
+		draw_arc(hole, 46.0, 0.0, TAU, 32, track_col.lightened(0.15), 5.0)
 
 	for b in chain:
 		if b.d > -R:
@@ -608,7 +608,7 @@ func _style_btn(btn: Button, col: Color, selected: bool = false) -> void:
 	btn.add_theme_font_size_override("font_size", 26)
 
 
-func _label(text: String, pos: Vector2, size: Vector2, fsize: int, align: int) -> Label:
+func _label(text: String, pos: Vector2, size: Vector2, fsize: int, align: HorizontalAlignment) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.position = pos
@@ -688,8 +688,8 @@ func _refresh_ui() -> void:
 	score_label.text = "امتیاز: %d" % score
 	left_label.text = "باقی‌مانده: %d" % (queue.size() + chain.size())
 	var ch: float = charges[card_idx]
-	var ready := ch >= CHARGE_NEEDED and state == State.PLAY
-	ability_btn.disabled = not ready
+	var is_ready := ch >= CHARGE_NEEDED and state == State.PLAY
+	ability_btn.disabled = not is_ready
 	var cname: String = cards[card_idx].name
 	if armed != "":
 		ability_btn.text = "آماده‌ی شلیک!"
