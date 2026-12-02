@@ -2,19 +2,30 @@ extends Node2D
 ## Path editor. Open tools/path_editor.tscn and press F6 (Run Current Scene).
 ## It shows the chapter's field image and lets you click out a path, previewed
 ## with the same smoothing (Track) and ball spacing as the game.
-##   Left click: add a point at the end      Shift + left click: insert on the line
-##   Left drag: move a point                 Right click: delete a point
-##   Z: undo last point   X: clear   C: copy layout JSON   V: paste JSON to edit it
+## Touch: pick a mode with the buttons at the bottom, then tap / drag.
+##   Add / Move: tap empty space adds a point, drag a point moves it
+##   Insert:     tap inserts a point on the nearest line segment
+##   Delete:     tap a point to delete it
+##   Undo / Clear (tap twice) / Copy / Paste buttons
+## Mouse and keyboard still work:
+##   Left click: add    Shift + left click: insert    Left drag: move
+##   Right click: delete    Z: undo   X: clear   C: copy layout JSON   V: paste JSON
 ## Paste the copied JSON into "layouts" of data/levels/<chapter>.json.
 ## Start the path outside the screen edge (balls enter from there) and end it at
 ## the hole. Coordinates are the game's 720x1280 play area.
 
+enum Mode { ADD, INSERT, DELETE }
+
 @export var field_path: String = FieldBackground.DEFAULT_PATH
 
 const VIEW := FieldBackground.VIEW
-const PICK := 26.0
+const PICK := 40.0
 const SUB := 10
-const HELP := "LMB add/drag | Shift+LMB insert | RMB delete | Z undo | X clear | C copy | V paste"
+const HELPS := {
+	Mode.ADD: "Tap: add point | Drag a point: move it",
+	Mode.INSERT: "Tap: insert a point on the nearest segment",
+	Mode.DELETE: "Tap a point: delete it",
+}
 
 var pts: Array[Vector2] = []
 var track := Track.new()
@@ -22,6 +33,8 @@ var field: FieldBackground
 var label: Label
 var drag := -1
 var msg := ""
+var mode := Mode.ADD
+var clear_armed := false
 
 
 func _ready() -> void:
@@ -35,18 +48,68 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	label = Label.new()
-	label.position = Vector2(10, 8)
-	label.add_theme_font_size_override("font_size", 16)
+	label.position = Vector2(10, 24)
+	label.add_theme_font_size_override("font_size", 20)
 	label.add_theme_color_override("font_color", Color.WHITE)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 6)
 	layer.add_child(label)
+	_build_ui(layer)
+
+
+func _build_ui(layer: CanvasLayer) -> void:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	layer.add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE)
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var modes := HBoxContainer.new()
+	modes.add_theme_constant_override("separation", 6)
+	box.add_child(modes)
+	var group := ButtonGroup.new()
+	modes.add_child(_mode_btn("Add / Move", Mode.ADD, group))
+	modes.add_child(_mode_btn("Insert", Mode.INSERT, group))
+	modes.add_child(_mode_btn("Delete", Mode.DELETE, group))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 6)
+	box.add_child(actions)
+	actions.add_child(_btn("Undo", _undo))
+	actions.add_child(_btn("Clear", _clear))
+	actions.add_child(_btn("Copy", _copy))
+	actions.add_child(_btn("Paste", _paste))
+
+
+func _btn(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 84)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 26)
+	b.modulate = Color(1, 1, 1, 0.92)
+	b.pressed.connect(cb)
+	return b
+
+
+func _mode_btn(text: String, m: Mode, group: ButtonGroup) -> Button:
+	var b := _btn(text, _set_mode.bind(m))
+	b.toggle_mode = true
+	b.button_group = group
+	b.button_pressed = (m == mode)
+	return b
+
+
+func _set_mode(m: Mode) -> void:
+	mode = m
+	drag = -1
+	clear_armed = false
+	msg = ""
 
 
 func _process(_dt: float) -> void:
 	var cap := int(track.path_len / Board.D)
 	label.text = "points %d | length %d | fits ~%d balls\n%s\n%s" % [
-		pts.size(), int(track.path_len), cap, HELP, msg]
+		pts.size(), int(track.path_len), cap, HELPS[mode], msg]
 
 
 func _to_world(p: Vector2) -> Vector2:
@@ -68,8 +131,10 @@ func _nearest_point(p: Vector2) -> int:
 	return best
 
 
-func _add_point(p: Vector2, insert: bool) -> void:
+## Adds a point and returns its index.
+func _add_point(p: Vector2, insert: bool) -> int:
 	p = _snap(p)
+	var idx := pts.size()
 	if insert and pts.size() >= 2:
 		var best := 0
 		var best_d := INF
@@ -79,13 +144,23 @@ func _add_point(p: Vector2, insert: bool) -> void:
 			if d < best_d:
 				best_d = d
 				best = i
-		pts.insert(best + 1, p)
+		idx = best + 1
+		pts.insert(idx, p)
 	else:
 		pts.append(p)
 	_rebuild()
+	return idx
+
+
+func _delete_at(wp: Vector2) -> void:
+	var i := _nearest_point(wp)
+	if i >= 0:
+		pts.remove_at(i)
+		_rebuild()
 
 
 func _rebuild() -> void:
+	clear_armed = false
 	if pts.size() >= 2:
 		track.build(PackedVector2Array(pts), SUB)
 	else:
@@ -93,37 +168,70 @@ func _rebuild() -> void:
 	queue_redraw()
 
 
+func _press(wp: Vector2, shift: bool) -> void:
+	if mode == Mode.DELETE:
+		_delete_at(wp)
+		return
+	drag = _nearest_point(wp)
+	if drag < 0:
+		# the new point follows the finger until release, so it can be fine-tuned
+		drag = _add_point(wp, shift or mode == Mode.INSERT)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var wp := _to_world(event.position)
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
-				drag = _nearest_point(wp)
-				if drag < 0:
-					_add_point(wp, event.shift_pressed)
+				_press(wp, event.shift_pressed)
 			else:
 				drag = -1
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			var i := _nearest_point(wp)
-			if i >= 0:
-				pts.remove_at(i)
-				_rebuild()
-	elif event is InputEventMouseMotion and drag >= 0:
+			_delete_at(wp)
+	elif event is InputEventMouseMotion and drag >= 0 and drag < pts.size():
 		pts[drag] = _snap(_to_world(event.position))
 		_rebuild()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_Z:
-				if not pts.is_empty():
-					pts.pop_back()
-					_rebuild()
+				_undo()
 			KEY_X:
-				pts.clear()
-				_rebuild()
+				_do_clear()
 			KEY_C:
 				_copy()
 			KEY_V:
 				_paste()
+
+
+func _undo() -> void:
+	if not pts.is_empty():
+		pts.pop_back()
+		_rebuild()
+		msg = ""
+
+
+func _do_clear() -> void:
+	pts.clear()
+	_rebuild()
+	msg = "Cleared"
+
+
+## Button version: needs a second tap within 2 seconds so it is not hit by accident.
+func _clear() -> void:
+	if pts.is_empty():
+		return
+	if clear_armed:
+		_do_clear()
+		return
+	clear_armed = true
+	msg = "Tap Clear again to erase all points"
+	get_tree().create_timer(2.0).timeout.connect(_disarm_clear)
+
+
+func _disarm_clear() -> void:
+	if clear_armed:
+		clear_armed = false
+		msg = ""
 
 
 func _layout_json() -> String:
@@ -182,6 +290,6 @@ func _draw() -> void:
 			col = Color(0.4, 1.0, 0.5)
 		elif i == pts.size() - 1:
 			col = Color(1.0, 0.4, 0.4)
-		draw_circle(pts[i], 10.0, col)
-		draw_arc(pts[i], 10.0, 0.0, TAU, 16, Color.BLACK, 2.0)
-		draw_string(font, pts[i] + Vector2(14, -10), str(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+		draw_circle(pts[i], 12.0, col)
+		draw_arc(pts[i], 12.0, 0.0, TAU, 16, Color.BLACK, 2.0)
+		draw_string(font, pts[i] + Vector2(16, -12), str(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
