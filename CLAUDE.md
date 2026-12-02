@@ -6,7 +6,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 ## Entry point
 - `project.godot` runs `res://scenes/main.tscn`, which only attaches `scripts/game.gd` to a Node2D.
 - There is no other game scene. Gameplay objects and the HUD are still created in code.
-- `tools/path_editor.tscn` is a separate dev tool (run it with F6), not part of the game.
+- `tools/path_editor.tscn` is the level editor dev tool (run it with F6 / Run Current Scene), not part of the game.
 
 ## Which file to open for what
 | Task | File |
@@ -21,7 +21,10 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 | Shooter cards (`Cards.list()`: id, name, desc, ability, color) | `scripts/cards.gd` |
 | Level data (add/edit levels, layouts, difficulty curve) | `data/levels/<chapter>.json` |
 | Level JSON loader, difficulty curve, path generators | `scripts/level_data.gd` |
-| Draw hand-made paths on the art, export layout JSON | `tools/path_editor.gd` |
+| Level editor canvas (draw path, switch levels, save) | `tools/path_editor.gd` |
+| Level editor touch UI (Path / Level / Chapter / File pages) | `tools/level_panel.gd` |
+| Level editor data (load, save, file format, layout copy-on-write) | `tools/chapter_edit.gd` |
+| Touch-friendly control builders (buttons, steppers, colour rows) | `tools/ui_kit.gd` |
 
 Abilities: `bomb | wild | slow | rewind`. Ball colour ids: `0..5` palette, `-1` wild, `-2` bomb.
 Open only the file for the task; most are 1-6KB. `board.gd` has no drawing/UI, `board_renderer.gd` and `hud.gd` have no rules.
@@ -30,7 +33,7 @@ Open only the file for the task; most are 1-6KB. `board.gd` has no drawing/UI, `
 One JSON per chapter (city): `data/levels/tehran.json`.
 - Chapter: `id`, `title`, `field` (background image of the whole chapter), `bg`, `track` (default colours), `curve`, `layouts`, `levels`.
 - Layout: the path shape, defined once and reusable. `kind: spiral` needs `turns, r0, r1, steps, sub`;
-  `kind: snake` needs `rows, sub`; `kind: points` needs `points: [[x, y], ...]` and `sub` (made with the path editor).
+  `kind: snake` needs `rows, sub`; `kind: points` needs `points: [[x, y], ...]` and `sub` (made with the level editor).
 - Level: `layout` (name of a layout) plus anything it wants to override: `name`, `tagline`, `colors`, `count`, `speed`, `bg`, `track`, `field`
   (hex colours without #). A level key overrides the same key from its layout; missing keys come from the layout, then the chapter
   (`title` is the default `name`).
@@ -45,11 +48,19 @@ One JSON per chapter (city): `data/levels/tehran.json`.
 - The curve numbers in `tehran.json` are placeholders that continue after level 5; tune them by playing.
 - Not done yet: several chapters in sequence, global level numbers, progress saving.
 
-## Path editor
-Open `tools/path_editor.tscn`, press F6. Left click adds a point, drag moves, Shift+click inserts on the line, right click deletes,
-Z undo, X clear, C copies the layout JSON (`{"kind":"points","sub":10,"points":[...]}`), V pastes JSON to edit it.
-It previews the game's smoothing and ball spacing. Paste the JSON into `layouts` of the chapter file. The first point must be
-outside the screen edge and the last one is the hole. It never writes files. Set `field_path` on the root node to edit on another image.
+## Level editor
+Open `tools/path_editor.tscn`, press F6 (Run Current Scene). It edits `data/levels/<chapter_id>.json` (`chapter_id` export, default `tehran`)
+and is made for touch; mouse and keyboard also work. Bottom bar: `< >` switch level, `+` new, `Dup`, `Del` (tap twice), then four tabs
+(tap a tab again to hide it):
+- **Path**: pick the level's layout (`< >`, `New` copies it), kind Points / Spiral / Snake, its numbers (turns, radii, steps, rows, smoothing).
+  Points: modes Add/Move, Insert, Delete, Undo, Clear (tap twice), Copy / Paste path JSON. Tap the map to add a point, drag a point to move it.
+  Switching spiral/snake -> Points keeps the current shape as editable points.
+- **Level**: name, tagline, colours, balls, speed (each can be `Auto` = from the chapter curve), background / lane colour, field image override.
+- **Chapter**: title, field image, default colours, the difficulty curve.
+- **File**: Save (writes `res://data/levels/<id>.json`, falls back to the clipboard if the folder is read-only), Reload, Copy all / Paste all, Remove unused layouts.
+Editing a layout that other levels also use first makes a copy for that level, so other levels do not change.
+The first path point must be outside the screen edge and the last one is the hole. The top label shows how many balls fit the path.
+Set `field_path`-style images with the `Field` rows. Nothing is written until Save.
 
 ## Art
 Art is being made and will progressively replace the code-drawn placeholders.
@@ -60,12 +71,13 @@ Art is being made and will progressively replace the code-drawn placeholders.
 
 ## Conventions
 - GDScript, tabs for indentation, static typing where practical. JSON files also use tabs.
-- User-facing strings are Persian. Keep them as-is, do not translate or "fix" them.
+- User-facing strings are Persian. Keep them as-is, do not translate or "fix" them. (The dev tools in `tools/` use English labels.)
 - Colors are hex strings: `Color("RRGGBB")` in code, `"RRGGBB"` in JSON.
 - Data (levels, cards) lives in `data/` and `cards.gd`, not in code files that run the game.
-- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData).
+- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; tools: LevelPanel, ChapterEdit, UiKit).
   Avoid circular dependencies between them: Board -> BallStyle/Track; BoardRenderer -> Board/Track/BallStyle/FieldBackground;
-  LevelData -> BallStyle; game.gd and tools/path_editor.gd -> everything; nothing depends on them.
+  LevelData -> BallStyle; ChapterEdit -> LevelData/FieldBackground; LevelPanel -> UiKit/ChapterEdit/LevelData/BallStyle;
+  game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/.
 
 ## Do not read or touch
 - `assets/` binaries (`*.webp`, `*.png`, `*.ttf`, ...), `.godot/`, `*.import`.

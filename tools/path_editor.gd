@@ -1,40 +1,32 @@
 extends Node2D
-## Path editor. Open tools/path_editor.tscn and press F6 (Run Current Scene).
-## It shows the chapter's field image and lets you click out a path, previewed
-## with the same smoothing (Track) and ball spacing as the game.
-## Touch: pick a mode with the buttons at the bottom, then tap / drag.
-##   Add / Move: tap empty space adds a point, drag a point moves it
-##   Insert:     tap inserts a point on the nearest line segment
-##   Delete:     tap a point to delete it
-##   Undo / Clear (tap twice) / Copy / Paste buttons
-## Mouse and keyboard still work:
-##   Left click: add    Shift + left click: insert    Left drag: move
-##   Right click: delete    Z: undo   X: clear   C: copy layout JSON   V: paste JSON
-## Paste the copied JSON into "layouts" of data/levels/<chapter>.json.
-## Start the path outside the screen edge (balls enter from there) and end it at
-## the hole. Coordinates are the game's 720x1280 play area.
+## Level editor (dev tool, touch friendly). Open tools/path_editor.tscn and press F6
+## (Run Current Scene). Edits data/levels/<chapter_id>.json: paths, names, colours,
+## ball counts, speeds, difficulty curve. Touch UI: tools/level_panel.gd (pages Path /
+## Level / Chapter / File), data helpers: tools/chapter_edit.gd. Save on the File page.
+## Canvas (layouts of kind "points"): tap adds a point, drag moves it; the Insert and
+## Delete modes are on the Path page. Mouse/keyboard: Shift+click insert, right click
+## delete, Z undo, X clear, C copy path JSON, V paste path JSON.
+## Start a path outside the screen edge (balls enter from there) and end it at the hole.
+## Coordinates are the game's 720x1280 play area.
 
 enum Mode { ADD, INSERT, DELETE }
 
-@export var field_path: String = FieldBackground.DEFAULT_PATH
+@export var chapter_id := "tehran"
 
 const VIEW := FieldBackground.VIEW
 const PICK := 40.0
-const SUB := 10
-const HELPS := {
-	Mode.ADD: "Tap: add point | Drag a point: move it",
-	Mode.INSERT: "Tap: insert a point on the nearest segment",
-	Mode.DELETE: "Tap a point: delete it",
-}
 
+var chapter: Dictionary = {}
+var cur := 0
 var pts: Array[Vector2] = []
 var track := Track.new()
 var field: FieldBackground
+var field_cur := ""
 var label: Label
+var panel: LevelPanel
 var drag := -1
 var msg := ""
-var mode := Mode.ADD
-var clear_armed := false
+var mode: int = Mode.ADD
 
 
 func _ready() -> void:
@@ -43,7 +35,6 @@ func _ready() -> void:
 	add_child(cam)
 	field = FieldBackground.new()
 	add_child(field)
-	field.set_field(field_path)
 	get_viewport().size_changed.connect(field.queue_redraw)
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -54,63 +45,144 @@ func _ready() -> void:
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 6)
 	layer.add_child(label)
-	_build_ui(layer)
+	# full-screen box: an empty spacer on top, the panel at the bottom
+	var root := VBoxContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(spacer)
+	panel = LevelPanel.new()
+	root.add_child(panel)
+	panel.edited.connect(_on_edited)
+	panel.action.connect(_on_action)
+	chapter = ChapterEdit.load_chapter(chapter_id)
+	_select(0)
 
 
-func _build_ui(layer: CanvasLayer) -> void:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	layer.add_child(box)
-	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE)
-	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var modes := HBoxContainer.new()
-	modes.add_theme_constant_override("separation", 6)
-	box.add_child(modes)
-	var group := ButtonGroup.new()
-	modes.add_child(_mode_btn("Add / Move", Mode.ADD, group))
-	modes.add_child(_mode_btn("Insert", Mode.INSERT, group))
-	modes.add_child(_mode_btn("Delete", Mode.DELETE, group))
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 6)
-	box.add_child(actions)
-	actions.add_child(_btn("Undo", _undo))
-	actions.add_child(_btn("Clear", _clear))
-	actions.add_child(_btn("Copy", _copy))
-	actions.add_child(_btn("Paste", _paste))
-
-
-func _btn(text: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(0, 84)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 26)
-	b.modulate = Color(1, 1, 1, 0.92)
-	b.pressed.connect(cb)
-	return b
-
-
-func _mode_btn(text: String, m: Mode, group: ButtonGroup) -> Button:
-	var b := _btn(text, _set_mode.bind(m))
-	b.toggle_mode = true
-	b.button_group = group
-	b.button_pressed = (m == mode)
-	return b
-
-
-func _set_mode(m: Mode) -> void:
-	mode = m
-	drag = -1
-	clear_armed = false
-	msg = ""
+func _lv() -> Dictionary:
+	return chapter["levels"][cur]
 
 
 func _process(_dt: float) -> void:
 	var cap := int(track.path_len / Board.D)
-	label.text = "points %d | length %d | fits ~%d balls\n%s\n%s" % [
-		pts.size(), int(track.path_len), cap, HELPS[mode], msg]
+	var warn := ""
+	var want := int(_lv().get("count", 0))
+	if want > cap:
+		warn = " | %d balls do not fit!" % want
+	label.text = "level %d/%d | points %d | length %d | fits ~%d balls%s\n%s" % [
+		cur + 1, chapter["levels"].size(), pts.size(), int(track.path_len), cap, warn, msg]
 
+
+# ------------------------------------------------------------ chapter / levels
+
+func _select(i: int) -> void:
+	cur = clampi(i, 0, chapter["levels"].size() - 1)
+	drag = -1
+	_load_path()
+	panel.set_chapter(chapter, cur)
+
+
+## Rebuilds points, track and field image from the data of the current level.
+func _load_path() -> void:
+	var lv := _lv()
+	var lay := ChapterEdit.layout_of(chapter, lv)
+	pts.clear()
+	if str(lay.get("kind", "")) == "points":
+		for p in lay.get("points", []):
+			pts.append(Vector2(p[0], p[1]))
+	var path := ChapterEdit.gen(lay)
+	if path.size() >= 2:
+		track.build(path, int(lay.get("sub", 10)))
+	else:
+		track = Track.new()
+	var fp := str(lv.get("field", chapter.get("field", FieldBackground.DEFAULT_PATH)))
+	if fp != field_cur and ResourceLoader.exists(fp):
+		field_cur = fp
+		field.set_field(fp)
+	queue_redraw()
+
+
+func _on_edited() -> void:
+	_load_path()
+
+
+func _add_level(copy: bool) -> void:
+	var lv := _lv()
+	var n: Dictionary
+	if copy:
+		n = lv.duplicate(true)
+	else:
+		n = {"name": "Level %d" % (chapter["levels"].size() + 1), "layout": str(lv.get("layout", ""))}
+	chapter["levels"].insert(cur + 1, n)
+	_select(cur + 1)
+	msg = "Level added (not saved yet)"
+
+
+func _del_level() -> void:
+	if chapter["levels"].size() <= 1:
+		msg = "Cannot delete the only level"
+		return
+	chapter["levels"].remove_at(cur)
+	_select(cur)
+	msg = "Level deleted (not saved yet)"
+
+
+func _on_action(what: String, arg: Variant) -> void:
+	match what:
+		"msg":
+			msg = str(arg)
+		"mode":
+			mode = int(arg)
+			drag = -1
+		"undo":
+			_undo()
+		"clear":
+			_do_clear()
+		"copy":
+			_copy()
+		"paste":
+			_paste()
+		"prev":
+			_select(cur - 1)
+		"next":
+			_select(cur + 1)
+		"new":
+			_add_level(false)
+		"dup":
+			_add_level(true)
+		"del":
+			_del_level()
+		"save":
+			msg = ChapterEdit.save_chapter(chapter)
+		"reload":
+			chapter = ChapterEdit.load_chapter(chapter_id)
+			_select(cur)
+			msg = "Reloaded from file"
+		"copy_all":
+			DisplayServer.clipboard_set(ChapterEdit.to_text(chapter))
+			msg = "Copied the whole chapter JSON"
+		"paste_all":
+			_paste_all()
+		"prune":
+			msg = "Removed %d unused layouts" % ChapterEdit.prune(chapter)
+			panel.set_chapter(chapter, cur)
+
+
+func _paste_all() -> void:
+	var parsed = JSON.parse_string(DisplayServer.clipboard_get())
+	if not (parsed is Dictionary and parsed.get("levels") is Array and parsed.get("layouts") is Dictionary and parsed["levels"].size() > 0):
+		msg = "Clipboard has no chapter JSON"
+		return
+	ChapterEdit.normalize(parsed)
+	chapter = parsed
+	_select(0)
+	msg = "Pasted chapter (not saved yet)"
+
+
+# --------------------------------------------------------------- point editing
 
 func _to_world(p: Vector2) -> Vector2:
 	return get_canvas_transform().affine_inverse() * p
@@ -131,6 +203,14 @@ func _nearest_point(p: Vector2) -> int:
 	return best
 
 
+func _can_edit() -> bool:
+	var lay := ChapterEdit.layout_of(chapter, _lv())
+	if str(lay.get("kind", "")) == "points":
+		return true
+	msg = "This path is generated. Path tab > Points to draw it by hand."
+	return false
+
+
 ## Adds a point and returns its index.
 func _add_point(p: Vector2, insert: bool) -> int:
 	p = _snap(p)
@@ -148,7 +228,7 @@ func _add_point(p: Vector2, insert: bool) -> int:
 		pts.insert(idx, p)
 	else:
 		pts.append(p)
-	_rebuild()
+	_commit()
 	return idx
 
 
@@ -156,19 +236,37 @@ func _delete_at(wp: Vector2) -> void:
 	var i := _nearest_point(wp)
 	if i >= 0:
 		pts.remove_at(i)
-		_rebuild()
+		_commit()
+
+
+## Writes pts into the level's layout (copied first if other levels share it).
+func _commit() -> void:
+	var lv := _lv()
+	var before := str(lv.get("layout", ""))
+	var lay := ChapterEdit.own_layout(chapter, lv)
+	var arr: Array = []
+	for p in pts:
+		arr.append([roundi(p.x), roundi(p.y)])
+	lay["points"] = arr
+	_rebuild()
+	if str(lv.get("layout", "")) != before:
+		msg = "Layout was shared: this level now has its own copy"
+		panel.set_chapter(chapter, cur)
 
 
 func _rebuild() -> void:
-	clear_armed = false
+	var lay := ChapterEdit.layout_of(chapter, _lv())
 	if pts.size() >= 2:
-		track.build(PackedVector2Array(pts), SUB)
+		track.build(PackedVector2Array(pts), int(lay.get("sub", 10)))
 	else:
 		track = Track.new()
 	queue_redraw()
 
 
 func _press(wp: Vector2, shift: bool) -> void:
+	get_viewport().gui_release_focus()
+	if not _can_edit():
+		return
 	if mode == Mode.DELETE:
 		_delete_at(wp)
 		return
@@ -187,10 +285,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				drag = -1
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			_delete_at(wp)
+			if _can_edit():
+				_delete_at(wp)
 	elif event is InputEventMouseMotion and drag >= 0 and drag < pts.size():
 		pts[drag] = _snap(_to_world(event.position))
-		_rebuild()
+		_commit()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_Z:
@@ -204,58 +303,40 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _undo() -> void:
-	if not pts.is_empty():
+	if _can_edit() and not pts.is_empty():
 		pts.pop_back()
-		_rebuild()
+		_commit()
 		msg = ""
 
 
 func _do_clear() -> void:
-	pts.clear()
-	_rebuild()
-	msg = "Cleared"
-
-
-## Button version: needs a second tap within 2 seconds so it is not hit by accident.
-func _clear() -> void:
-	if pts.is_empty():
-		return
-	if clear_armed:
-		_do_clear()
-		return
-	clear_armed = true
-	msg = "Tap Clear again to erase all points"
-	get_tree().create_timer(2.0).timeout.connect(_disarm_clear)
-
-
-func _disarm_clear() -> void:
-	if clear_armed:
-		clear_armed = false
-		msg = ""
-
-
-func _layout_json() -> String:
-	var arr: Array = []
-	for p in pts:
-		arr.append([int(p.x), int(p.y)])
-	return JSON.stringify({"kind": "points", "sub": SUB, "points": arr})
+	if _can_edit():
+		pts.clear()
+		_commit()
+		msg = "Cleared"
 
 
 func _copy() -> void:
 	if pts.size() < 2:
 		msg = "Need at least 2 points"
 		return
-	var text := _layout_json()
+	var arr: Array = []
+	for p in pts:
+		arr.append([roundi(p.x), roundi(p.y)])
+	var lay := ChapterEdit.layout_of(chapter, _lv())
+	var text := JSON.stringify({"kind": "points", "sub": int(lay.get("sub", 10)), "points": arr}, "", false)
 	DisplayServer.clipboard_set(text)
 	print(text)
-	msg = "Copied layout JSON (also printed in Output)"
+	msg = "Copied path JSON"
 
 
 func _paste() -> void:
 	var parsed = JSON.parse_string(DisplayServer.clipboard_get())
 	var raw: Array = []
 	if parsed is Dictionary:
-		raw = parsed.get("points", [])
+		var pp = parsed.get("points", [])
+		if pp is Array:
+			raw = pp
 	elif parsed is Array:
 		raw = parsed
 	if raw.size() < 2:
@@ -264,16 +345,23 @@ func _paste() -> void:
 	pts.clear()
 	for p in raw:
 		pts.append(Vector2(float(p[0]), float(p[1])))
-	_rebuild()
+	var lay := ChapterEdit.own_layout(chapter, _lv())
+	ChapterEdit.set_kind(lay, "points")
+	_commit()
+	panel.set_chapter(chapter, cur)
 	msg = "Pasted %d points" % pts.size()
 
+
+# ----------------------------------------------------------------------- draw
 
 func _draw() -> void:
 	# the 720x1280 play area and the shooter
 	draw_rect(Rect2(Vector2.ZERO, VIEW), Color(1, 1, 1, 0.6), false, 2.0)
 	draw_circle(Board.SHOOTER_POS, 50.0, Color(0.3, 0.8, 1.0, 0.5))
+	var lv := _lv()
+	var lane := Color(str(lv.get("track", chapter.get("track", "FFFFFF"))))
 	if track.pts.size() > 1:
-		draw_polyline(track.pts, Color(1, 1, 1, 0.22), 52.0, true)
+		draw_polyline(track.pts, Color(lane, 0.75), 52.0, true)
 		# ball spacing preview
 		var d := 0.0
 		while d <= track.path_len:
