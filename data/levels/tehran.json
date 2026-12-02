@@ -1,0 +1,48 @@
+{
+	"id": "tehran",
+	"field": "res://assets/fields/Tehran_field.webp",
+	"layouts": {
+		"spiral_2turns": { "kind": "spiral", "turns": 2.0, "r0": 310.0, "r1": 90.0, "steps": 120, "sub": 4 },
+		"spiral_2_5turns": { "kind": "spiral", "turns": 2.5, "r0": 320.0, "r1": 90.0, "steps": 150, "sub": 4 },
+		"snake_4rows": { "kind": "snake", "rows": 4, "sub": 12 },
+		"spiral_3turns": { "kind": "spiral", "turns": 3.0, "r0": 330.0, "r1": 80.0, "steps": 180, "sub": 4 },
+		"snake_5rows": { "kind": "snake", "rows": 5, "sub": 12 }
+	},
+	"levels": [
+		{
+			"name": "میدان توپخانه",
+			"tagline": "آغاز ماجرا",
+			"layout": "spiral_2turns",
+			"colors": 3, "count": 40, "speed": 55.0,
+			"bg": "3A3340", "track": "5A4F57"
+		},
+		{
+			"name": "بازار تهران",
+			"tagline": "شلوغ و رنگارنگ",
+			"layout": "spiral_2_5turns",
+			"colors": 4, "count": 55, "speed": 62.0,
+			"bg": "40342F", "track": "62514A"
+		},
+		{
+			"name": "کاخ گلستان",
+			"tagline": "پیچ‌وخم باغ‌های قاجاری",
+			"layout": "snake_4rows",
+			"colors": 4, "count": 60, "speed": 65.0,
+			"bg": "2F3A3A", "track": "4F6260"
+		},
+		{
+			"name": "برج میلاد",
+			"tagline": "سه دور تا آسمان",
+			"layout": "spiral_3turns",
+			"colors": 5, "count": 70, "speed": 70.0,
+			"bg": "2D3342", "track": "4A5268"
+		},
+		{
+			"name": "دماوند",
+			"tagline": "مرحله‌ی آخر فصل تهران",
+			"layout": "snake_5rows",
+			"colors": 5, "count": 90, "speed": 75.0,
+			"bg": "35303F", "track": "574E66"
+		}
+	]
+}

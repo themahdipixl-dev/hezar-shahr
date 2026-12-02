@@ -23,11 +23,16 @@ The main scene is `scenes/main.tscn`, which runs `scripts/game.gd`.
 - `scripts/field_background.gd`: background field image
 - `scripts/hud.gd`: HUD, card buttons and the win/lose overlay
 - `scripts/cards.gd`: shooter cards and their abilities
-- `scripts/level_data.gd`: levels and path generators (spiral / snake)
+- `scripts/level_data.gd`: loads level JSON and generates paths (spiral / snake)
+- `data/levels/`: one JSON per chapter (city): layouts (path shapes) and levels
 - `assets/fields/`: level background images (`Tehran_field.webp`)
 - Optional Persian font: put `Vazirmatn.ttf` in `assets/fonts/`
 
 Art is being added step by step; the remaining code-drawn shapes (balls, lane, shooter, HUD) are placeholders that will be replaced by real art.
+
+## Levels
+A chapter file (`data/levels/tehran.json`) has a background `field`, a set of `layouts` (path shapes) and a list of `levels`.
+Each level names a layout and sets its own colors, ball count and speed, so one path can be reused at different difficulties.
 
 ## Cards
 | Card | Ability |
@@ -40,6 +45,9 @@ Art is being added step by step; the remaining code-drawn shapes (balls, lane, s
 ## Roadmap
 - [x] Shooter cards with abilities (first 4)
 - [x] Season 1: Tehran levels (5 levels)
+- [x] Level data in JSON (chapter / layout / level)
+- [ ] More levels per chapter, difficulty curve
+- [ ] Hand-made paths drawn on the art
 - [ ] More cards (Arash, Rostam, Simorgh, ...)
 - [ ] Season 2: Isfahan levels
 - [ ] Progress saving

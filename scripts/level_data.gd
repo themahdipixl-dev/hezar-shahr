@@ -1,50 +1,82 @@
 class_name LevelData
 extends RefCounted
-## Chapter 1: Tehran. Add new chapters (cities) as new static funcs.
+## Loads chapters (cities) from data/levels/<id>.json and builds level paths.
+##
+## JSON format: { id, field, layouts: {name: path shape}, levels: [ ... ] }.
+## A level names a layout (path shape) and sets its own difficulty (colors,
+## count, speed) and look (bg, track). Several levels can share one layout.
+## chapter() returns plain dictionaries (chapter field + layout + level merged),
+## so the rest of the game does not care where the values come from.
 
 const CENTER := Vector2(360, 520)
+const DIR := "res://data/levels/"
+const INT_KEYS := ["colors", "count", "steps", "sub", "rows"]
+const COLOR_KEYS := ["bg", "track"]
 
 
+## Season 1.
 static func tehran() -> Array:
-	return [
-		{
-			"name": "میدان توپخانه",
-			"tagline": "آغاز ماجرا",
-			"kind": "spiral", "turns": 2.0, "r0": 310.0, "r1": 90.0, "steps": 120, "sub": 4,
-			"colors": 3, "count": 40, "speed": 55.0,
-			"bg": Color("3A3340"), "track": Color("5A4F57"),
-		},
-		{
-			"name": "بازار تهران",
-			"tagline": "شلوغ و رنگارنگ",
-			"kind": "spiral", "turns": 2.5, "r0": 320.0, "r1": 90.0, "steps": 150, "sub": 4,
-			"colors": 4, "count": 55, "speed": 62.0,
-			"bg": Color("40342F"), "track": Color("62514A"),
-		},
-		{
-			"name": "کاخ گلستان",
-			"tagline": "پیچ‌وخم باغ‌های قاجاری",
-			"kind": "snake", "rows": 4,
-			"sub": 12,
-			"colors": 4, "count": 60, "speed": 65.0,
-			"bg": Color("2F3A3A"), "track": Color("4F6260"),
-		},
-		{
-			"name": "برج میلاد",
-			"tagline": "سه دور تا آسمان",
-			"kind": "spiral", "turns": 3.0, "r0": 330.0, "r1": 80.0, "steps": 180, "sub": 4,
-			"colors": 5, "count": 70, "speed": 70.0,
-			"bg": Color("2D3342"), "track": Color("4A5268"),
-		},
-		{
-			"name": "دماوند",
-			"tagline": "مرحله‌ی آخر فصل تهران",
-			"kind": "snake", "rows": 5,
-			"sub": 12,
-			"colors": 5, "count": 90, "speed": 75.0,
-			"bg": Color("35303F"), "track": Color("574E66"),
-		},
-	]
+	return chapter("tehran")
+
+
+static func chapter(id: String) -> Array:
+	var path := DIR + id + ".json"
+	var data = _read_json(path)
+	if not (data is Dictionary):
+		return []
+	var layouts: Dictionary = data.get("layouts", {})
+	var src_levels: Array = data.get("levels", [])
+	var out: Array = []
+	for i in range(src_levels.size()):
+		var src: Dictionary = src_levels[i]
+		var lay_id: String = str(src.get("layout", ""))
+		if not layouts.has(lay_id):
+			push_error("%s: level %d uses unknown layout '%s'" % [path, i + 1, lay_id])
+			continue
+		var lv: Dictionary = {}
+		if data.has("field"):
+			lv["field"] = data["field"]
+		lv.merge(layouts[lay_id], true)
+		lv.merge(src, true)
+		# JSON numbers are floats; the game expects ints and Colors here.
+		for k in INT_KEYS:
+			if lv.has(k):
+				lv[k] = int(lv[k])
+		for k in COLOR_KEYS:
+			if lv.has(k):
+				lv[k] = Color(str(lv[k]))
+		var missing := _missing_keys(lv)
+		if not missing.is_empty():
+			push_error("%s: level %d is missing %s" % [path, i + 1, missing])
+			continue
+		out.append(lv)
+	return out
+
+
+static func _read_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		push_error("Level file not found: " + path)
+		return null
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed == null:
+		push_error("Invalid JSON: " + path)
+	return parsed
+
+
+static func _missing_keys(lv: Dictionary) -> Array:
+	var need: Array = ["name", "kind", "colors", "count", "speed", "sub", "bg", "track"]
+	var kind = lv.get("kind", "")
+	if kind == "spiral":
+		need += ["turns", "r0", "r1", "steps"]
+	elif kind == "snake":
+		need += ["rows"]
+	var out: Array = []
+	for k in need:
+		if not lv.has(k):
+			out.append(k)
+	if kind != "spiral" and kind != "snake":
+		out.append("valid kind (spiral|snake)")
+	return out
 
 
 static func path_for(level: Dictionary) -> PackedVector2Array:
