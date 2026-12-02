@@ -9,6 +9,7 @@ const SHOOTER_POS := Board.SHOOTER_POS
 
 var board: Board
 var track: Track
+var art := TrackArt.new()
 
 
 func _init(p_board: Board, p_track: Track) -> void:
@@ -28,13 +29,16 @@ func draw(ci: CanvasItem, level: Dictionary, playing: bool, has_field: bool) -> 
 		ci.draw_colored_polygon(mount, bg.lightened(0.07))
 		ci.draw_rect(Rect2(0, 1040, VIEW.x, 240), bg.darkened(0.2))
 
-	# track: a light, translucent lane so the field image stays bright
-	# (no dark outline / dark fill on top of the picture).
+	# track: tiled channel art (TrackArt); falls back to a light translucent lane
+	# when the strip image is missing.
 	if track.pts.size() > 1:
-		var track_col: Color = level.track
-		var lane := track_col.lightened(0.6)
-		ci.draw_polyline(track.pts, Color(lane, 0.20), 60.0, true)
 		var hole := track.pts[track.pts.size() - 1]
+		if art.available():
+			art.draw(ci, track)
+		else:
+			var track_col: Color = level.track
+			var lane := track_col.lightened(0.6)
+			ci.draw_polyline(track.pts, Color(lane, 0.20), 60.0, true)
 		ci.draw_circle(hole, 46.0, Color(1, 1, 1, 0.16))
 		ci.draw_arc(hole, 46.0, 0.0, TAU, 32, Color(1, 1, 1, 0.55), 5.0)
 
