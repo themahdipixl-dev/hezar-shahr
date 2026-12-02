@@ -6,6 +6,7 @@
 	"track": "5A4F57",
 	"curve": { "colors": [5, 6], "count": [90, 140], "speed": [75.0, 90.0], "power": 1.0, "relief_every": 5, "relief": 0.15 },
 	"layouts": {
+		"custom_1": { "kind": "points", "sub": 10, "points": [[403, 109], [612, 359], [495, 554], [355, 413], [316, 206], [147, 246], [130, 507], [320, 666]] },
 		"spiral_2turns": { "kind": "spiral", "turns": 2.0, "r0": 310.0, "r1": 90.0, "steps": 120, "sub": 4 },
 		"spiral_2_5turns": { "kind": "spiral", "turns": 2.5, "r0": 320.0, "r1": 90.0, "steps": 150, "sub": 4 },
 		"snake_4rows": { "kind": "snake", "rows": 4, "sub": 12 },
@@ -16,7 +17,7 @@
 		{
 			"name": "میدان توپخانه",
 			"tagline": "آغاز ماجرا",
-			"layout": "spiral_2turns",
+			"layout": "custom_1",
 			"colors": 3, "count": 40, "speed": 55.0,
 			"bg": "3A3340", "track": "5A4F57"
 		},
