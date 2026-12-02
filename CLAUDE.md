@@ -5,7 +5,8 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 
 ## Entry point
 - `project.godot` runs `res://scenes/main.tscn`, which only attaches `scripts/game.gd` to a Node2D.
-- There is no other scene. Gameplay objects and the HUD are still created in code.
+- There is no other game scene. Gameplay objects and the HUD are still created in code.
+- `tools/path_editor.tscn` is a separate dev tool (run it with F6), not part of the game.
 
 ## Which file to open for what
 | Task | File |
@@ -18,22 +19,37 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 | Background field image (zoom, cover, loading) | `scripts/field_background.gd` |
 | HUD: labels, ability button, card buttons, overlay | `scripts/hud.gd` |
 | Shooter cards (`Cards.list()`: id, name, desc, ability, color) | `scripts/cards.gd` |
-| Level data (add/edit levels, layouts, difficulty) | `data/levels/<chapter>.json` |
-| Level JSON loader + path generators (spiral / snake) | `scripts/level_data.gd` |
+| Level data (add/edit levels, layouts, difficulty curve) | `data/levels/<chapter>.json` |
+| Level JSON loader, difficulty curve, path generators | `scripts/level_data.gd` |
+| Draw hand-made paths on the art, export layout JSON | `tools/path_editor.gd` |
 
 Abilities: `bomb | wild | slow | rewind`. Ball colour ids: `0..5` palette, `-1` wild, `-2` bomb.
 Open only the file for the task; most are 1-6KB. `board.gd` has no drawing/UI, `board_renderer.gd` and `hud.gd` have no rules.
 
 ## Level data (chapter -> layout -> level)
 One JSON per chapter (city): `data/levels/tehran.json`.
-- Chapter: `id`, `field` (background image shared by the whole chapter), `layouts`, `levels`.
-- Layout: the path shape, defined once and reusable. `kind: spiral` needs `turns, r0, r1, steps, sub`; `kind: snake` needs `rows, sub`.
-- Level: `layout` (name of a layout), `name`, `tagline`, `colors`, `count`, `speed`, `bg`, `track` (hex without #).
-  A level key overrides the same key from its layout; a level can also set its own `field`.
-- To make a harder version of an existing path, add a level that names the same layout with higher `colors/count/speed`.
-- `LevelData.chapter(id)` merges these into plain dictionaries (ints and Colors already converted) and logs
-  an error and skips a level that has an unknown layout or missing keys. `LevelData.tehran()` = `chapter("tehran")`.
-- Not done yet: difficulty formula, hand-made paths (`kind: points`), several chapters in sequence, progress saving.
+- Chapter: `id`, `title`, `field` (background image of the whole chapter), `bg`, `track` (default colours), `curve`, `layouts`, `levels`.
+- Layout: the path shape, defined once and reusable. `kind: spiral` needs `turns, r0, r1, steps, sub`;
+  `kind: snake` needs `rows, sub`; `kind: points` needs `points: [[x, y], ...]` and `sub` (made with the path editor).
+- Level: `layout` (name of a layout) plus anything it wants to override: `name`, `tagline`, `colors`, `count`, `speed`, `bg`, `track`, `field`
+  (hex colours without #). A level key overrides the same key from its layout; missing keys come from the layout, then the chapter
+  (`title` is the default `name`).
+- Difficulty curve: a level that omits `colors`/`count`/`speed` gets them from the chapter's `curve`:
+  `{ "colors": [from, to], "count": [from, to], "speed": [from, to], "power": 1.0, "relief_every": 5, "relief": 0.15 }`.
+  The curve levels (in file order) run from the first value to the last. `power` > 1 stays easy for longer. Every
+  `relief_every`-th curve level (not the first) is eased by `relief` as a breather. `count` snaps to 5, `speed` to 0.5, `colors` is clamped to 2..palette size.
+  So a new level can be just `{ "layout": "snake_4rows" }`. Levels with all three values set are not part of the curve.
+- To make a harder version of an existing path, add a level that names the same layout.
+- `LevelData.chapter(id)` returns plain dictionaries (ints and Colors already converted) and logs an error and skips a level
+  with an unknown layout or missing keys. `LevelData.tehran()` = `chapter("tehran")`.
+- The curve numbers in `tehran.json` are placeholders that continue after level 5; tune them by playing.
+- Not done yet: several chapters in sequence, global level numbers, progress saving.
+
+## Path editor
+Open `tools/path_editor.tscn`, press F6. Left click adds a point, drag moves, Shift+click inserts on the line, right click deletes,
+Z undo, X clear, C copies the layout JSON (`{"kind":"points","sub":10,"points":[...]}`), V pastes JSON to edit it.
+It previews the game's smoothing and ball spacing. Paste the JSON into `layouts` of the chapter file. The first point must be
+outside the screen edge and the last one is the hole. It never writes files. Set `field_path` on the root node to edit on another image.
 
 ## Art
 Art is being made and will progressively replace the code-drawn placeholders.
@@ -49,7 +65,7 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - Data (levels, cards) lives in `data/` and `cards.gd`, not in code files that run the game.
 - Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData).
   Avoid circular dependencies between them: Board -> BallStyle/Track; BoardRenderer -> Board/Track/BallStyle/FieldBackground;
-  game.gd -> everything; nothing depends on game.gd.
+  LevelData -> BallStyle; game.gd and tools/path_editor.gd -> everything; nothing depends on them.
 
 ## Do not read or touch
 - `assets/` binaries (`*.webp`, `*.png`, `*.ttf`, ...), `.godot/`, `*.import`.
