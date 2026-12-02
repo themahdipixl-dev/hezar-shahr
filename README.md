@@ -15,10 +15,19 @@ The main scene is `scenes/main.tscn`, which runs `scripts/game.gd`.
 - Tap a card at the bottom to switch shooter
 
 ## Project layout
-- `scripts/game.gd`: core gameplay, UI and drawing (everything is drawn in code, no art assets needed)
+- `scripts/game.gd`: game flow (menu / play / win / lose), input, wiring of the parts below
+- `scripts/board.gd`: gameplay rules and state (chain, matching, shooting, abilities, score)
+- `scripts/track.gd`: the path the chain travels on
+- `scripts/board_renderer.gd`: draws the play area (lane, balls, shooter, effects)
+- `scripts/ball_style.gd`: ball colours and ball drawing
+- `scripts/field_background.gd`: background field image
+- `scripts/hud.gd`: HUD, card buttons and the win/lose overlay
 - `scripts/cards.gd`: shooter cards and their abilities
 - `scripts/level_data.gd`: levels and path generators (spiral / snake)
+- `assets/fields/`: level background images (`Tehran_field.webp`)
 - Optional Persian font: put `Vazirmatn.ttf` in `assets/fonts/`
+
+Art is being added step by step; the remaining code-drawn shapes (balls, lane, shooter, HUD) are placeholders that will be replaced by real art.
 
 ## Cards
 | Card | Ability |
@@ -34,4 +43,4 @@ The main scene is `scenes/main.tscn`, which runs `scripts/game.gd`.
 - [ ] More cards (Arash, Rostam, Simorgh, ...)
 - [ ] Season 2: Isfahan levels
 - [ ] Progress saving
-- [ ] Art pass (matte Royal-Kingdom style)
+- [ ] Art pass (matte Royal-Kingdom style), in progress: field background done for Tehran
