@@ -3,14 +3,21 @@ extends RefCounted
 ## Draws the ball channel from a tileable cross-section strip
 ## (assets/tracks/track_strip.png: thin border | channel | thin border). The strip is stretched
 ## across WIDTH and repeated along the path. The mesh is built once per track.
+## draw_mesh has no anti-aliasing, so both outer edges get a thin anti-aliased
+## line on top to hide the jagged mesh boundary.
 
 const TEX_PATH := "res://assets/tracks/track_strip.png"
 ## Whole strip (both borders + channel). The channel itself is ~90% of it.
 ## Balls are Board.D = 48 apart, so keep this around 1.25x that (60-66).
 const WIDTH := 62.0
+## Colour of the strip's outer border, used for the smoothing line.
+const EDGE_COL := Color("3d5263")
+const EDGE_W := 2.0
 
 var tex: Texture2D
 var mesh: ArrayMesh
+var _left := PackedVector2Array()
+var _right := PackedVector2Array()
 var _n := -1
 var _len := -1.0
 
@@ -32,6 +39,8 @@ func draw(ci: CanvasItem, track: Track) -> void:
 	ci.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	ci.draw_polyline(track.pts, Color(0, 0, 0, 0.22), WIDTH + 4.0, true)  # soft shadow
 	ci.draw_mesh(mesh, tex)
+	ci.draw_polyline(_left, EDGE_COL, EDGE_W, true)
+	ci.draw_polyline(_right, EDGE_COL, EDGE_W, true)
 
 
 func _build(track: Track) -> void:
@@ -42,6 +51,8 @@ func _build(track: Track) -> void:
 	var verts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
+	_left = PackedVector2Array()
+	_right = PackedVector2Array()
 	var t := Vector2.RIGHT
 	for i in range(n):
 		var d := pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]
@@ -51,6 +62,8 @@ func _build(track: Track) -> void:
 		var u := track.cum[i] / tile_len
 		verts.append(pts[i] - nrm)
 		verts.append(pts[i] + nrm)
+		_left.append(pts[i] - nrm)
+		_right.append(pts[i] + nrm)
 		uvs.append(Vector2(u, 0.003))
 		uvs.append(Vector2(u, 0.997))
 		if i > 0:
