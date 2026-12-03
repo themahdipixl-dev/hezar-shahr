@@ -15,7 +15,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 | Gameplay rules: chain movement, matching, shooting, bomb, abilities, score | `scripts/board.gd` |
 | Path the chain follows (smoothing, `pos_at`) | `scripts/track.gd` |
 | Everything drawn on the play area (lane, balls, shooter, effects) | `scripts/board_renderer.gd` |
-| Start/end manholes of the path, ball shrink near the ends | `scripts/track_ends.gd` |
+| Wells at both path ends, start lid, ball shrink near the ends | `scripts/track_ends.gd` |
 | Ball colours and how one ball looks | `scripts/ball_style.gd` |
 | Background field image (zoom, cover, loading) | `scripts/field_background.gd` |
 | HUD: labels, ability button, card buttons, overlay | `scripts/hud.gd` |
@@ -68,9 +68,11 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - Field image: `assets/fields/Tehran_field.webp` (~5MB, in use as the level background).
   Never open, re-encode or modify it unless asked. A chapter or level can use another image via a `field` key.
 - Track channel: `assets/tracks/track_strip.png` (tiled by `TrackArt`).
-- Manholes: `assets/tracks/manhole_start.png` (open pit, lid pushed aside, at the first path point) and
-  `assets/tracks/manhole_end.png` (open pit, at the last path point = the hole). Transparent PNG, 256x256, drawn 96 units wide
-  by `scripts/track_ends.gd`. If either file is missing the old white circle is drawn instead.
+- Path ends (`scripts/track_ends.gd`), transparent PNGs, 256x256:
+  - `assets/tracks/manhole_end.png`: open pit, drawn 96 units wide at BOTH the first path point (start) and the last (the hole).
+    If it is missing the old white circle is drawn instead.
+  - `assets/tracks/manhole_lid.png`: loose lid, drawn 76 units wide ON TOP of the balls at the start only, `LID_BACK` units behind the
+    first point (against the path direction), so balls come out from under it. Optional.
 - Placeholder visuals to swap for art: `ball_style.gd` (balls), `board_renderer.gd` (lane, shooter, effects), `hud.gd` (buttons/overlay).
 - Optional Persian font: `assets/fonts/Vazirmatn.ttf` (loaded by `hud.gd` if present).
 
