@@ -21,10 +21,7 @@ func build(parent: Node) -> void:
 	layer = 100
 	visible = false
 	parent.add_child(self)
-	var bg := ColorRect.new()
-	bg.color = UiTheme.LAPIS_DARK
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UiTheme.backdrop())
 	_margin = MarginContainer.new()
 	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_margin)

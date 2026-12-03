@@ -71,6 +71,7 @@ func _node(number: int, current: int) -> Control:
 	return n
 
 
+## Chest slots; an item with `"locked": true` is dimmed (empty / not available).
 func _chests(list: Array) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
@@ -78,6 +79,8 @@ func _chests(list: Array) -> Control:
 		var item: Dictionary = raw
 		var p := UiWidgets.panel(UiTheme.slot())
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if bool(item.get("locked", false)):
+			p.modulate = Color(1, 1, 1, 0.6)
 		var v := VBoxContainer.new()
 		p.add_child(v)
 		v.add_child(UiWidgets.icon(str(item.get("icon", "chest")), 52))

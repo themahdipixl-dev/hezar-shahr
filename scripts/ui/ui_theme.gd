@@ -6,6 +6,7 @@ extends RefCounted
 const NAVY := Color("0b1238")
 const LAPIS := Color("1b2a72")
 const LAPIS_DARK := Color("101a4d")
+const LAPIS_LIGHT := Color("2f4bc0")
 const PANEL := Color("26358a")
 const TURQ := Color("19b5b0")
 const TURQ_DARK := Color("064650")
@@ -31,6 +32,25 @@ static func font() -> Font:
 		if ResourceLoader.exists(FONT_PATH):
 			_font = load(FONT_PATH)
 	return _font
+
+
+## Full-screen menu background: lapis gradient, lighter at the top. Opaque and blocks clicks.
+static func backdrop() -> TextureRect:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([LAPIS_LIGHT, LAPIS, LAPIS_DARK])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill_from = Vector2(0.5, 0.0)
+	tex.fill_to = Vector2(0.5, 1.0)
+	tex.width = 8
+	tex.height = 256
+	var r := TextureRect.new()
+	r.texture = tex
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return r
 
 
 ## Plain rounded box, no margins or shadow.

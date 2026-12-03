@@ -6,7 +6,7 @@
 		{"icon": "chest", "text": "باز کن"},
 		{"icon": "chest", "text": "۳ ساعت"},
 		{"icon": "chest", "text": "۸ ساعت"},
-		{"icon": "lock", "text": "خالی"}
+		{"icon": "lock", "text": "خالی", "locked": true}
 	],
 	"shop": [
 		{"icon": "chest", "title": "صندوق نقره‌ای", "price": 80, "currency": "gem"},
