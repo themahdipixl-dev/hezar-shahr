@@ -41,7 +41,7 @@ func _ready() -> void:
 	renderer = BoardRenderer.new(board, track)
 	field.set_field(level.get("field", FieldBackground.DEFAULT_PATH))
 	track.build(LevelData.path_for(level), level.sub)
-	hud.build(self, cards, _activate_ability, _select_card, _on_overlay_button)
+	hud.build(self, cards, _activate_ability, _select_card, _on_overlay_button, _open_menu)
 	_select_card(0)
 	get_viewport().size_changed.connect(_on_resize)
 	_on_resize()
@@ -68,6 +68,7 @@ func _on_resize() -> void:
 
 # ---------------------------------------------------------------- level flow
 
+## Also the "menu" button of the win/lose overlay.
 func _open_menu() -> void:
 	state = State.MENU
 	menu.open("home")

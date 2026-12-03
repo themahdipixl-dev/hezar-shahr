@@ -17,6 +17,7 @@ var overlay: Panel
 var ov_title: Label
 var ov_sub: Label
 var ov_btn: Button
+var menu_btn: Button
 
 
 func _flat(col: Color, selected: bool = false) -> StyleBoxFlat:
@@ -53,7 +54,8 @@ func _label(text: String, pos: Vector2, size: Vector2, fsize: int, align: Horizo
 
 ## parent: node to attach the UI layer to. The layer is shifted by game.gd on
 ## resize so the 720x1280 UI stays centered.
-func build(parent: Node, cards: Array, on_ability: Callable, on_card: Callable, on_overlay: Callable) -> void:
+## on_menu (optional): called by the "menu" button on the win/lose overlay.
+func build(parent: Node, cards: Array, on_ability: Callable, on_card: Callable, on_overlay: Callable, on_menu: Callable = Callable()) -> void:
 	layer = CanvasLayer.new()
 	parent.add_child(layer)
 	root_ctrl = Control.new()
@@ -99,12 +101,22 @@ func build(parent: Node, cards: Array, on_ability: Callable, on_card: Callable, 
 	overlay.add_child(ov_title)
 	overlay.add_child(ov_sub)
 	ov_btn = Button.new()
-	ov_btn.position = Vector2(150, 280)
+	ov_btn.position = Vector2(150, 260)
 	ov_btn.size = Vector2(300, 90)
 	_style_btn(ov_btn, Color("B5543F"))
 	ov_btn.add_theme_font_size_override("font_size", 34)
 	ov_btn.pressed.connect(on_overlay)
 	overlay.add_child(ov_btn)
+
+	menu_btn = Button.new()
+	menu_btn.text = "منو"
+	menu_btn.position = Vector2(150, 365)
+	menu_btn.size = Vector2(300, 56)
+	_style_btn(menu_btn, Color("3A4A8C"))
+	menu_btn.add_theme_font_size_override("font_size", 26)
+	if on_menu.is_valid():
+		menu_btn.pressed.connect(on_menu)
+	overlay.add_child(menu_btn)
 
 
 func mark_selected(cards: Array, i: int) -> void:
