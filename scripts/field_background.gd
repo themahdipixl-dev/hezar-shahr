@@ -8,8 +8,8 @@ extends Node2D
 const VIEW := Vector2(720, 1280)
 const DEFAULT_PATH := "res://assets/fields/Tehran_field.webp"
 # Width of the field image in play-area units (bigger = more zoom).
-# 1850 shows ~39% of the image width (was 1480 = ~48.6%, i.e. 25% more zoom).
-const FIELD_WIDTH := 1850.0
+# 1554 shows ~46.3% of the image width (1480 = ~48.6% was the old value, 5% less zoom).
+const FIELD_WIDTH := 1554.0
 
 var tex: Texture2D = null
 var cache := {}
