@@ -8,6 +8,9 @@ extends CanvasLayer
 ## DESIGN_W (430) units wide, like the HTML prototype. The game viewport is 720 wide, so the menu
 ## content lives in `_root`, which _fit() scales up (about 1.67x) and resizes to match the screen.
 ## To make the whole menu bigger / smaller change DESIGN_W (smaller = bigger UI), not the screens.
+##
+## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + scrolling screen), NavBar ].
+## The NavBar is outside the margin, so it spans the full screen width and touches the bottom edge.
 
 signal play_pressed
 
@@ -15,6 +18,7 @@ const DESIGN_W := 430.0
 const DESIGN_H := 760.0
 const MAX_SCALE := 3.0
 const IDS := ["shop", "cards", "home", "leaders", "clan"]
+const FADE := 0.22
 
 var top := TopBar.new()
 var nav := NavBar.new()
@@ -23,6 +27,8 @@ var _root: Control
 var _margin: MarginContainer
 var _scroll: ScrollContainer
 var _screens := {}
+var _last := ""
+var _fade: Tween
 
 
 func build(parent: Node) -> void:
@@ -32,9 +38,13 @@ func build(parent: Node) -> void:
 	add_child(UiTheme.backdrop())
 	_root = Control.new()
 	add_child(_root)
+	var outer := VBoxContainer.new()
+	outer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	outer.add_theme_constant_override("separation", 0)
+	_root.add_child(outer)
 	_margin = MarginContainer.new()
-	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(_margin)
+	_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(_margin)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	_margin.add_child(col)
@@ -51,7 +61,7 @@ func build(parent: Node) -> void:
 		s.visible = false
 		holder.add_child(s)
 		_screens[id] = s
-	col.add_child(nav)
+	outer.add_child(nav)
 	nav.selected.connect(_show)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
@@ -61,6 +71,7 @@ func build(parent: Node) -> void:
 
 func open(id := "home") -> void:
 	visible = true
+	_last = ""
 	_show(id)
 
 
@@ -88,10 +99,20 @@ func _show(id: String) -> void:
 		_screens[k].visible = (k == id)
 	_scroll.scroll_vertical = 0
 	nav.select(id)
+	var s: Control = _screens.get(id)
+	if _fade != null and _fade.is_valid():
+		_fade.kill()
+	if s != null:
+		s.modulate.a = 1.0
+		if _last != "" and _last != id:
+			s.modulate.a = 0.0
+			_fade = create_tween()
+			_fade.tween_property(s, "modulate:a", 1.0, FADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_last = id
 
 
 ## Scale the content to the screen (>= 1x, so wide windows are not tiny) and keep it at most
-## DESIGN_W wide and centred on wide windows.
+## DESIGN_W wide and centred on wide windows. The nav bar ignores the side margins.
 func _fit() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var s := clampf(minf(vp.x / DESIGN_W, vp.y / DESIGN_H), 1.0, MAX_SCALE)
@@ -101,4 +122,17 @@ func _fit() -> void:
 	_margin.add_theme_constant_override("margin_left", side)
 	_margin.add_theme_constant_override("margin_right", side)
 	_margin.add_theme_constant_override("margin_top", 10)
-	_margin.add_theme_constant_override("margin_bottom", 10)
+	_margin.add_theme_constant_override("margin_bottom", 8)
+	nav.set_bottom_inset(_safe_bottom() / s)
+
+
+## Bottom safe-area inset (home indicator) in viewport units; 0 on desktop.
+func _safe_bottom() -> float:
+	if not OS.has_feature("mobile"):
+		return 0.0
+	var win := DisplayServer.window_get_size()
+	if win.y <= 0:
+		return 0.0
+	var safe := DisplayServer.get_display_safe_area()
+	var inset_px := float(win.y) - float(safe.position.y + safe.size.y)
+	return maxf(0.0, inset_px) * get_viewport().get_visible_rect().size.y / float(win.y)

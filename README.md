@@ -24,12 +24,22 @@ The main scene is `scenes/main.tscn`, which runs `scripts/game.gd`.
 - `scripts/hud.gd`: HUD, card buttons and the win/lose overlay
 - `scripts/cards.gd`: shooter cards and their abilities
 - `scripts/level_data.gd`: loads level JSON, applies the difficulty curve, generates paths
+- `scripts/ui/`: main menu (shop / cards / home / leaderboard / clan tabs, bottom nav bar); start with `scripts/ui/README.md`
 - `data/levels/`: one JSON per chapter (city): layouts (path shapes), levels and the difficulty curve
 - `tools/path_editor.tscn`: dev tool to draw hand-made paths on the art (run with F6)
 - `assets/fields/`: level background images (`Tehran_field.webp`)
 - Optional Persian font: put `Vazirmatn.ttf` in `assets/fonts/`
 
 Art is being added step by step; the remaining code-drawn shapes (balls, lane, shooter, HUD) are placeholders that will be replaced by real art.
+
+## Code organization
+The project is kept tidy so any change (edit, add, remove) can go straight to the right file without searching:
+- One job per file, named after that job; one `class_name` per file, matching the file name. Files stay small (~8KB), split when they grow.
+- Files live in the folder for their kind: `scripts/` (game), `scripts/ui/` (menu), `tools/` (dev tools), `data/` (content), `assets/` (art).
+- Tunable numbers (sizes, colours, times) are named constants at the top of the file; content lives in `data/`, not in code.
+- Every file starts with a short `##` comment saying what it does.
+- When a file is added, renamed or deleted, the file maps (this "Project layout", `CLAUDE.md`, `scripts/ui/README.md`) are updated in the same change.
+- Deleted means gone: no dead code, commented-out code or leftover copies.
 
 ## Levels
 A chapter file (`data/levels/tehran.json`) has a background `field`, a set of `layouts` (path shapes) and a list of `levels`.
