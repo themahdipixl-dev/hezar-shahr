@@ -1,0 +1,40 @@
+{
+	"player": {"level": 7, "trophies": 1240, "coins": 3450, "gems": 120},
+	"season": {"label": "فصل ۱", "title": "تهران"},
+	"progress": {"levels": 5, "current": 3},
+	"chests": [
+		{"icon": "chest", "text": "باز کن"},
+		{"icon": "chest", "text": "۳ ساعت"},
+		{"icon": "chest", "text": "۸ ساعت"},
+		{"icon": "lock", "text": "خالی"}
+	],
+	"shop": [
+		{"icon": "chest", "title": "صندوق نقره‌ای", "price": 80, "currency": "gem"},
+		{"icon": "coin", "title": "۱٬۰۰۰ سکه", "price": 60, "currency": "gem"},
+		{"icon": "gem", "title": "۵۰۰ الماس", "price": 19000, "currency": "toman"}
+	],
+	"offer": {"icon": "chest", "title": "پیشنهاد ویژه امروز", "price": 29000, "currency": "toman"},
+	"cards": [
+		{"icon": "bomb", "name": "آرش", "progress": 0.7},
+		{"icon": "wild", "name": "رستم", "progress": 0.4},
+		{"icon": "slow", "name": "سیمرغ", "progress": 0.2},
+		{"icon": "back", "name": "زروان", "progress": 0.55},
+		{"icon": "lock", "name": "اصفهان", "locked": true},
+		{"icon": "lock", "name": "شیراز", "locked": true}
+	],
+	"leaders": [
+		{"rank": 1, "name": "آرمان", "trophies": 4890},
+		{"rank": 2, "name": "نیلوفر", "trophies": 4610},
+		{"rank": 3, "name": "کیان", "trophies": 4305},
+		{"rank": 4, "name": "مهسا", "trophies": 3980},
+		{"rank": 24, "name": "تو", "trophies": 1240, "me": true}
+	],
+	"clan": {
+		"name": "نگهبانان دماوند", "members": "۲۴ از ۵۰ عضو", "trophies": 32400,
+		"list": [
+			{"rank": 1, "name": "آرمان (سرپرست)", "trophies": 4890},
+			{"rank": 2, "name": "نیلوفر", "trophies": 4610},
+			{"rank": 3, "name": "کیان", "trophies": 4305}
+		]
+	}
+}
