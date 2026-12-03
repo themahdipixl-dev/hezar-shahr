@@ -72,7 +72,7 @@ Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized SVG
 (`هزار_شهر___پروتوتایپ_UI.html`). Tabs, left to right: shop, cards, home (default), leaderboard, clan.
 - Built entirely in code (no scenes). `game.gd` calls `menu.build(self)` once and `menu.open("home")`; Play emits `play_pressed`.
 - All content comes from `data/menu_demo.json` through `MenuData.get_data()` (demo values; swap this one function for real player data).
-- Icons: `assets/ui/icons/<name>.svg` (15 small text SVGs, 64x64 viewBox). Names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
+- Icons: `assets/ui/icons/<n>.svg` (15 small text SVGs, 64x64 viewBox). Names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
 - Not wired yet: shop / clan / card buttons do nothing, chests do not open, trophies/coins/gems are demo numbers, no progress saving.
 
 ## Art
@@ -102,6 +102,25 @@ Art is being made and will progressively replace the code-drawn placeholders.
   game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/, nothing in scripts/ui/ depends on Board/Hud.
 - Menu numbers are shown with Persian digits via `UiTheme.fa(n)`; JSON text that already has Persian digits is used as-is.
 
+## Code organization (keep everything easy to find)
+The owner gives short commands (change / add / remove something) and expects them to be done without searching the repo.
+So every file and piece of code must be tidy and findable from the file map above. Always:
+- **One job per file.** Name the file after that job (`nav_bar.gd`, `shop_screen.gd`). One `class_name` per file, matching the file name
+  (`NavBar` -> `nav_bar.gd`). If a file grows past ~8KB or starts doing a second job, split it.
+- **Put it in the right folder.** Game rules/drawing -> `scripts/`; menu -> `scripts/ui/` (tabs in `scripts/ui/screens/`); dev tools -> `tools/`;
+  content/numbers -> `data/`; art -> `assets/<kind>/`. Do not add a new top-level folder without adding it to the map.
+- **Keep the map current in the same change.** When a file is added, renamed, split or deleted, update the table "Which file to open for what"
+  here, the `class_name` list under Conventions, `README.md` "Project layout", and `scripts/ui/README.md` for anything in the menu.
+  If the map and the code disagree, the task is not finished.
+- **Start every script with a `##` comment**: what the file does and what it must not do (e.g. "no drawing, only rules").
+- **Order inside a file is always the same**: `class_name`/`extends`, doc comment, signals, constants (all tunable sizes, colours, times as named
+  `const`s at the top, no magic numbers in the middle of code), vars, `_init`/`_ready`, public functions, private `_functions`.
+  Small functions with clear verb names, so one edit touches one function.
+- **Data, not code.** Levels, cards, menu demo content, prices, texts that are data go in `data/` or the one data file for them.
+- **Deleting means deleting.** Remove the file, its table row, its `class_name` entry and every reference to it. No commented-out code,
+  no unused functions, no leftover copies (`_old`, `_backup`, `_v2`).
+- **No duplicate logic.** If two files need the same thing, put it in one place (e.g. `ui_theme.gd`, `ui_widgets.gd`, `tools/ui_kit.gd`) and call it.
+
 ## Do not read or touch
 - `assets/` binaries (`*.webp`, `*.png`, `*.ttf`, ...), `.godot/`, `*.import`.
 
@@ -116,6 +135,7 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - Prefer small, targeted edits over rewriting whole files.
 - Keep files small: if one grows past ~8KB, split it by responsibility.
 - Menu changes: read `scripts/ui/README.md` and the one file it points to; never read the whole `scripts/ui/` folder.
+- Use the file map first (it exists so you do not have to search). Only search the repo if the map has no entry, then add the entry.
 
 ## Roadmap
 More cards (Arash, Rostam, Simorgh), Season 2 Isfahan, progress saving, art pass (in progress),
