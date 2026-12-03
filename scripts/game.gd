@@ -3,7 +3,8 @@ extends Node2D
 ## Owns the state machine (menu/play/win/lose), input and level flow, and wires
 ## the other scripts together:
 ##   Board (rules/state), Track (path), BoardRenderer (drawing),
-##   FieldBackground (background image), Hud (UI controls).
+##   FieldBackground (background image), Hud (UI controls),
+##   MainMenu (full-screen menu with tabs, see scripts/ui/README.md).
 ## The play area is a fixed 720x1280 "safe zone" centered on screen; the field
 ## image is drawn "cover" style behind it (see field_background.gd).
 
@@ -18,6 +19,7 @@ var level: Dictionary = {}
 
 var track := Track.new()
 var hud := Hud.new()
+var menu := MainMenu.new()
 var board: Board
 var renderer: BoardRenderer
 var field: FieldBackground
@@ -43,7 +45,9 @@ func _ready() -> void:
 	_select_card(0)
 	get_viewport().size_changed.connect(_on_resize)
 	_on_resize()
-	hud.show_overlay("هزار شهر", "فصل ۱ — تهران", "شروع")
+	menu.build(self)
+	menu.play_pressed.connect(_on_menu_play)
+	_open_menu()
 
 
 # ---------------------------------------------------------------- screen
@@ -63,6 +67,17 @@ func _on_resize() -> void:
 
 
 # ---------------------------------------------------------------- level flow
+
+func _open_menu() -> void:
+	state = State.MENU
+	menu.open("home")
+
+
+func _on_menu_play() -> void:
+	menu.close()
+	board.score = 0
+	start_level(0)
+
 
 func start_level(i: int) -> void:
 	level_idx = i
