@@ -1,17 +1,18 @@
 class_name TrackArt
 extends RefCounted
 ## Draws the ball channel from a tileable cross-section strip
-## (assets/tracks/track_strip.png: thin border | channel | thin border). The strip is stretched
-## across WIDTH and repeated along the path. The mesh is built once per track.
+## (assets/tracks/track_strip.png: asphalt rim | trench wall | channel | wall | rim). The strip is
+## stretched across WIDTH and repeated along the path. The mesh is built once per track.
 ## draw_mesh has no anti-aliasing, so both outer edges get a thin anti-aliased
-## line on top to hide the jagged mesh boundary.
+## line on top to hide the jagged mesh boundary. The line must have the colour
+## of the strip's outer asphalt rim so it blends into the field and is not seen.
 
 const TEX_PATH := "res://assets/tracks/track_strip.png"
-## Whole strip (both borders + channel). The channel itself is ~90% of it.
+## Whole strip (both rims + walls + channel). The channel itself is ~80% of it.
 ## Balls are Board.D = 48 apart, so keep this around 1.25x that (60-66).
 const WIDTH := 62.0
-## Colour of the strip's outer border, used for the smoothing line.
-const EDGE_COL := Color("3d5263")
+## Colour of the strip's outer asphalt rim, used for the smoothing line.
+const EDGE_COL := Color("4a4a52")
 const EDGE_W := 2.0
 
 var tex: Texture2D
