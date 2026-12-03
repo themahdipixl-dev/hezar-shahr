@@ -31,7 +31,8 @@ func draw(ci: CanvasItem, level: Dictionary, playing: bool, has_field: bool) -> 
 		ci.draw_rect(Rect2(0, 1040, VIEW.x, 240), bg.darkened(0.2))
 
 	# track: tiled channel art (TrackArt); falls back to a light translucent lane
-	# when the strip image is missing. Both ends get a street manhole (TrackEnds).
+	# when the strip image is missing. Both ends get a well (TrackEnds); the start
+	# lid is drawn after the balls so balls come out from under it.
 	if track.pts.size() > 1:
 		var hole := track.pts[track.pts.size() - 1]
 		if art.available():
@@ -49,6 +50,10 @@ func draw(ci: CanvasItem, level: Dictionary, playing: bool, has_field: bool) -> 
 	for b in board.chain:
 		if b.d > -Board.R:
 			BallStyle.draw_ball(ci, board.ball_pos(b), b.c, ends.ball_scale(track, b.vis))
+
+	# start lid on top of the balls
+	if track.pts.size() > 1:
+		ends.draw_lid(ci, track)
 
 	# aim guide
 	if playing:
