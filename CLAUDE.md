@@ -72,7 +72,7 @@ Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized SVG
 (`هزار_شهر___پروتوتایپ_UI.html`). Tabs, left to right: shop, cards, home (default), leaderboard, clan.
 - Built entirely in code (no scenes). `game.gd` calls `menu.build(self)` once and `menu.open("home")`; Play emits `play_pressed`.
 - All content comes from `data/menu_demo.json` through `MenuData.get_data()` (demo values; swap this one function for real player data).
-- Icons: `assets/ui/icons/<n>.svg` (15 small text SVGs, 64x64 viewBox). Names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
+- Icons: `assets/ui/icons/<name>.svg` (15 small text SVGs, 64x64 viewBox). Names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
 - Not wired yet: shop / clan / card buttons do nothing, chests do not open, trophies/coins/gems are demo numbers, no progress saving.
 
 ## Art
