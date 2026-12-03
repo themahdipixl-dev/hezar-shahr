@@ -3,15 +3,23 @@ extends CanvasLayer
 ## Full-screen main menu: TopBar + one screen at a time + NavBar. Opaque, drawn over the game.
 ## Game calls build(), open(), close() and listens to `play_pressed`.
 ## Add a screen: make scripts/ui/screens/<x>_screen.gd, add it to NavBar.TABS and to _make().
+##
+## Size space: every size in scripts/ui/ (fonts, icons, paddings) is written for a phone about
+## DESIGN_W (430) units wide, like the HTML prototype. The game viewport is 720 wide, so the menu
+## content lives in `_root`, which _fit() scales up (about 1.67x) and resizes to match the screen.
+## To make the whole menu bigger / smaller change DESIGN_W (smaller = bigger UI), not the screens.
 
 signal play_pressed
 
-const MAX_W := 720.0
+const DESIGN_W := 430.0
+const DESIGN_H := 760.0
+const MAX_SCALE := 3.0
 const IDS := ["shop", "cards", "home", "leaders", "clan"]
 
 var top := TopBar.new()
 var nav := NavBar.new()
 
+var _root: Control
 var _margin: MarginContainer
 var _scroll: ScrollContainer
 var _screens := {}
@@ -22,9 +30,11 @@ func build(parent: Node) -> void:
 	visible = false
 	parent.add_child(self)
 	add_child(UiTheme.backdrop())
+	_root = Control.new()
+	add_child(_root)
 	_margin = MarginContainer.new()
 	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_margin)
+	_root.add_child(_margin)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	_margin.add_child(col)
@@ -80,10 +90,14 @@ func _show(id: String) -> void:
 	nav.select(id)
 
 
-## Keep the content at most MAX_W wide and centred on wide windows.
+## Scale the content to the screen (>= 1x, so wide windows are not tiny) and keep it at most
+## DESIGN_W wide and centred on wide windows.
 func _fit() -> void:
-	var w := get_viewport().get_visible_rect().size.x
-	var side := int(maxf(12.0, (w - MAX_W) * 0.5))
+	var vp := get_viewport().get_visible_rect().size
+	var s := clampf(minf(vp.x / DESIGN_W, vp.y / DESIGN_H), 1.0, MAX_SCALE)
+	_root.scale = Vector2(s, s)
+	_root.size = vp / s
+	var side := int(maxf(12.0, (_root.size.x - DESIGN_W) * 0.5))
 	_margin.add_theme_constant_override("margin_left", side)
 	_margin.add_theme_constant_override("margin_right", side)
 	_margin.add_theme_constant_override("margin_top", 10)
