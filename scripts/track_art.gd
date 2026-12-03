@@ -1,12 +1,13 @@
 class_name TrackArt
 extends RefCounted
 ## Draws the ball channel from a tileable cross-section strip
-## (assets/tracks/track_strip.png: curb | channel | curb). The strip is stretched
+## (assets/tracks/track_strip.png: thin border | channel | thin border). The strip is stretched
 ## across WIDTH and repeated along the path. The mesh is built once per track.
 
 const TEX_PATH := "res://assets/tracks/track_strip.png"
-## Whole strip (both curbs + channel). The channel itself is ~58% of it.
-const WIDTH := 96.0
+## Whole strip (both borders + channel). The channel itself is ~90% of it.
+## Balls are Board.D = 48 apart, so keep this around 1.25x that (60-66).
+const WIDTH := 62.0
 
 var tex: Texture2D
 var mesh: ArrayMesh
@@ -29,7 +30,7 @@ func draw(ci: CanvasItem, track: Track) -> void:
 	if mesh == null or _n != track.pts.size() or not is_equal_approx(_len, track.path_len):
 		_build(track)
 	ci.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	ci.draw_polyline(track.pts, Color(0, 0, 0, 0.22), WIDTH + 12.0, true)  # soft shadow
+	ci.draw_polyline(track.pts, Color(0, 0, 0, 0.22), WIDTH + 4.0, true)  # soft shadow
 	ci.draw_mesh(mesh, tex)
 
 
