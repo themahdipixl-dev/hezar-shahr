@@ -5,7 +5,8 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 
 ## Entry point
 - `project.godot` runs `res://scenes/main.tscn`, which only attaches `scripts/game.gd` to a Node2D.
-- There is no other game scene. Gameplay objects and the HUD are still created in code.
+- There is no other game scene. Gameplay objects, the HUD and the main menu are all created in code.
+- The game starts on the main menu (`scripts/ui/`, CanvasLayer 100, covers everything). Play -> level 1. The win/lose overlay has a "منو" button back to the menu.
 - `tools/path_editor.tscn` is the level editor dev tool (run it with F6 / Run Current Scene), not part of the game.
 
 ## Which file to open for what
@@ -18,10 +19,12 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 | Wells at both path ends, start lid, ball shrink near the ends | `scripts/track_ends.gd` |
 | Ball colours and how one ball looks | `scripts/ball_style.gd` |
 | Background field image (zoom, cover, loading) | `scripts/field_background.gd` |
-| HUD: labels, ability button, card buttons, overlay | `scripts/hud.gd` |
+| In-game HUD: labels, ability button, card buttons, win/lose overlay | `scripts/hud.gd` |
 | Shooter cards (`Cards.list()`: id, name, desc, ability, color) | `scripts/cards.gd` |
 | Level data (add/edit levels, layouts, difficulty curve) | `data/levels/<chapter>.json` |
 | Level JSON loader, difficulty curve, path generators | `scripts/level_data.gd` |
+| **Main menu** (shop / cards / home / leaderboard / clan tabs): anything | `scripts/ui/README.md` first (it has its own file map), then only the one file |
+| Menu demo content (names, prices, trophies, chests) | `data/menu_demo.json` |
 | Level editor canvas (draw path, switch levels, save) | `tools/path_editor.gd` |
 | Level editor touch UI (Path / Level / Chapter / File pages) | `tools/level_panel.gd` |
 | Level editor data (load, save, file format, layout copy-on-write) | `tools/chapter_edit.gd` |
@@ -29,6 +32,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 
 Abilities: `bomb | wild | slow | rewind`. Ball colour ids: `0..5` palette, `-1` wild, `-2` bomb.
 Open only the file for the task; most are 1-6KB. `board.gd` has no drawing/UI, `board_renderer.gd` and `hud.gd` have no rules.
+Menu quick map (details in `scripts/ui/README.md`): look/colours -> `ui_theme.gd`; one tab -> `scripts/ui/screens/<tab>_screen.gd`; tab order/icons -> `nav_bar.gd`.
 
 ## Level data (chapter -> layout -> level)
 One JSON per chapter (city): `data/levels/tehran.json`.
@@ -63,6 +67,14 @@ Editing a layout that other levels also use first makes a copy for that level, s
 The first path point must be outside the screen edge and the last one is the hole. The top label shows how many balls fit the path.
 Set `field_path`-style images with the `Field` rows. Nothing is written until Save.
 
+## Main menu (summary; full map in `scripts/ui/README.md`)
+Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized SVG icons, ported from the HTML prototype
+(`هزار_شهر___پروتوتایپ_UI.html`). Tabs, left to right: shop, cards, home (default), leaderboard, clan.
+- Built entirely in code (no scenes). `game.gd` calls `menu.build(self)` once and `menu.open("home")`; Play emits `play_pressed`.
+- All content comes from `data/menu_demo.json` through `MenuData.get_data()` (demo values; swap this one function for real player data).
+- Icons: `assets/ui/icons/<name>.svg` (15 small text SVGs, 64x64 viewBox). Names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
+- Not wired yet: shop / clan / card buttons do nothing, chests do not open, trophies/coins/gems are demo numbers, no progress saving.
+
 ## Art
 Art is being made and will progressively replace the code-drawn placeholders.
 - Field image: `assets/fields/Tehran_field.webp` (~5MB, in use as the level background).
@@ -73,18 +85,22 @@ Art is being made and will progressively replace the code-drawn placeholders.
     If it is missing the old white circle is drawn instead.
   - `assets/tracks/manhole_lid.png`: loose lid, drawn 76 units wide ON TOP of the balls at the start only, `LID_BACK` units behind the
     first point (against the path direction), so balls come out from under it. Optional.
+- Menu icons: `assets/ui/icons/*.svg` (see above). Safe to open, but only when changing an icon.
 - Placeholder visuals to swap for art: `ball_style.gd` (balls), `board_renderer.gd` (lane, shooter, effects), `hud.gd` (buttons/overlay).
-- Optional Persian font: `assets/fonts/Vazirmatn.ttf` (loaded by `hud.gd` if present).
+- Optional Persian font: `assets/fonts/Vazirmatn.ttf` (loaded by `hud.gd` and `ui_theme.gd` if present).
 
 ## Conventions
 - GDScript, tabs for indentation, static typing where practical. JSON files also use tabs.
 - User-facing strings are Persian. Keep them as-is, do not translate or "fix" them. (The dev tools in `tools/` use English labels.)
 - Colors are hex strings: `Color("RRGGBB")` in code, `"RRGGBB"` in JSON.
-- Data (levels, cards) lives in `data/` and `cards.gd`, not in code files that run the game.
-- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; tools: LevelPanel, ChapterEdit, UiKit).
+- Data (levels, cards, menu demo content) lives in `data/` and `cards.gd`, not in code files that run the game.
+- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; menu: MainMenu, TopBar, NavBar,
+  HomeScreen, ShopScreen, CardsScreen, LeadersScreen, ClanScreen, UiTheme, UiWidgets, UiIcons, MenuData; tools: LevelPanel, ChapterEdit, UiKit).
   Avoid circular dependencies between them: Board -> BallStyle/Track; BoardRenderer -> Board/Track/BallStyle/FieldBackground;
   LevelData -> BallStyle; ChapterEdit -> LevelData/FieldBackground; LevelPanel -> UiKit/ChapterEdit/LevelData/BallStyle;
-  game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/.
+  MainMenu -> TopBar/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; screens read data only through MenuData;
+  game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/, nothing in scripts/ui/ depends on Board/Hud.
+- Menu numbers are shown with Persian digits via `UiTheme.fa(n)`; JSON text that already has Persian digits is used as-is.
 
 ## Do not read or touch
 - `assets/` binaries (`*.webp`, `*.png`, `*.ttf`, ...), `.godot/`, `*.import`.
@@ -92,12 +108,15 @@ Art is being made and will progressively replace the code-drawn placeholders.
 ## Run and test
 - Open `project.godot` in Godot 4.3+ and press F5. No automated tests.
 - Headless load check (prints script parse errors): `godot --headless --path . --quit`
-- Mobile export: add `*.json` to the export preset's "Filters to export non-resource files" so `data/levels` is included.
+- The menu code was written without running Godot: after pulling, open the project once in the editor (registers the new `class_name`s and imports the SVG icons) and read the Output panel.
+- Mobile export: add `*.json` to the export preset's "Filters to export non-resource files" so `data/levels` and `data/menu_demo.json` are included.
 
 ## Working on this repo (token saving)
 - For small changes name the file and function; do not explore the repo.
 - Prefer small, targeted edits over rewriting whole files.
 - Keep files small: if one grows past ~8KB, split it by responsibility.
+- Menu changes: read `scripts/ui/README.md` and the one file it points to; never read the whole `scripts/ui/` folder.
 
 ## Roadmap
-More cards (Arash, Rostam, Simorgh), Season 2 Isfahan, progress saving, art pass (in progress).
+More cards (Arash, Rostam, Simorgh), Season 2 Isfahan, progress saving, art pass (in progress),
+real player data + working buttons in the menu (shop, chests, clan).
