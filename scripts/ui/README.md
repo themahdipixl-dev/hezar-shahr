@@ -11,8 +11,8 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 | Load an icon by name (`assets/ui/icons/<name>.svg`) | `ui_icons.gd` |
 | Demo content (names, prices, trophies...) | `data/menu_demo.json` via `menu_data.gd` |
 | Top strip: level, trophies, coins, gems | `top_bar.gd` |
-| Bottom tabs (order, labels, icons: `TABS`) | `nav_bar.gd` |
-| Assembles bar + screens + tabs, `open()` / `close()`, `play_pressed` | `main_menu.gd` |
+| Bottom nav bar: full-width, sliding pill, icon grow / press animations. Tab order, labels, icons: `TABS`; sizes, colours, times: consts at the top (`BAR_H`, `ICON_OFF`, `ICON_ON`, `FONT_SIZE`, `INK_OFF`, `BAR_COLOR`, `ANIM`) | `nav_bar.gd` |
+| Assembles top bar + screens + nav bar, tab fade (`FADE`), scaling to the screen, phone safe-area inset, `open()` / `close()`, `play_pressed` | `main_menu.gd` |
 | Home tab (hero + Play, level path, chest slots) | `screens/home_screen.gd` |
 | Shop tab | `screens/shop_screen.gd` |
 | Cards tab | `screens/cards_screen.gd` |
@@ -22,6 +22,11 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 
 Tabs, left to right: shop, cards, home, leaders, clan. Default tab: home.
 Icon names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
+
+## Layout (`main_menu.gd`)
+`_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + scrolling screen), `NavBar` ].
+The nav bar is outside `_margin`, so it spans the full screen width and touches the bottom edge.
+`_fit()` scales the content to the screen; `nav.set_bottom_inset()` adds space under the tabs for the phone home indicator.
 
 ## Which JSON key feeds which screen (`data/menu_demo.json`)
 | Key | Used by |
@@ -43,10 +48,11 @@ The menu is a CanvasLayer (layer 100) with an opaque gradient background, so it 
 - New screen: `screens/<x>_screen.gd` (`class_name XScreen extends VBoxContainer`, build in `_init`), add its id to `NavBar.TABS` and `MainMenu.IDS`, add a case in `MainMenu._make()`.
 - New icon: add `assets/ui/icons/<name>.svg` (viewBox 0 0 64 64, 160x160), use its name anywhere.
 - New look for all buttons / cards / background: only `ui_theme.gd`.
+- Nav bar look or animation speed: only the consts at the top of `nav_bar.gd`.
 - Real player data: replace `MenuData.get_data()`; screens do not parse anything themselves.
 - Make a button do something: connect it where it is built (e.g. the price button in `shop_screen.gd`); no button except Play and the tabs is wired yet.
 
 ## Notes
 - Written without running Godot: open the project once in the editor so the new `class_name`s and SVG imports are registered, then check the Output panel.
 - Icons are plain SVG (gradients + highlights + a darker offset layer for the 3D look), imported by Godot as textures.
-- Boxes use `StyleBoxFlat` (flat colour, thick bottom edge, shadow); only the full-screen backdrop is a gradient. Not ported from the prototype: the faint diamond pattern on the background, the lifted active tab, the fade-in when switching tabs.
+- Boxes use `StyleBoxFlat` (flat colour, thick bottom edge, shadow); only the full-screen backdrop is a gradient. Not ported from the prototype: the faint diamond pattern on the background.
