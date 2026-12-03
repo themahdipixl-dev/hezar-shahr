@@ -10,6 +10,7 @@ const SHOOTER_POS := Board.SHOOTER_POS
 var board: Board
 var track: Track
 var art := TrackArt.new()
+var ends := TrackEnds.new()
 
 
 func _init(p_board: Board, p_track: Track) -> void:
@@ -30,7 +31,7 @@ func draw(ci: CanvasItem, level: Dictionary, playing: bool, has_field: bool) -> 
 		ci.draw_rect(Rect2(0, 1040, VIEW.x, 240), bg.darkened(0.2))
 
 	# track: tiled channel art (TrackArt); falls back to a light translucent lane
-	# when the strip image is missing.
+	# when the strip image is missing. Both ends get a street manhole (TrackEnds).
 	if track.pts.size() > 1:
 		var hole := track.pts[track.pts.size() - 1]
 		if art.available():
@@ -39,12 +40,15 @@ func draw(ci: CanvasItem, level: Dictionary, playing: bool, has_field: bool) -> 
 			var track_col: Color = level.track
 			var lane := track_col.lightened(0.6)
 			ci.draw_polyline(track.pts, Color(lane, 0.20), 60.0, true)
-		ci.draw_circle(hole, 46.0, Color(1, 1, 1, 0.16))
-		ci.draw_arc(hole, 46.0, 0.0, TAU, 32, Color(1, 1, 1, 0.55), 5.0)
+		if ends.available():
+			ends.draw(ci, track)
+		else:
+			ci.draw_circle(hole, 46.0, Color(1, 1, 1, 0.16))
+			ci.draw_arc(hole, 46.0, 0.0, TAU, 32, Color(1, 1, 1, 0.55), 5.0)
 
 	for b in board.chain:
 		if b.d > -Board.R:
-			BallStyle.draw_ball(ci, board.ball_pos(b), b.c)
+			BallStyle.draw_ball(ci, board.ball_pos(b), b.c, ends.ball_scale(track, b.vis))
 
 	# aim guide
 	if playing:
