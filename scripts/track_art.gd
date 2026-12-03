@@ -5,14 +5,16 @@ extends RefCounted
 ## stretched across WIDTH and repeated along the path. The mesh is built once per track.
 ## draw_mesh has no anti-aliasing, so both outer edges get a thin anti-aliased
 ## line on top to hide the jagged mesh boundary. The line must have the colour
-## of the strip's outer asphalt rim so it blends into the field and is not seen.
+## of the field asphalt (= the strip's outer rim) so it blends in and is not seen.
+## No drop shadow around the track: it showed up as a dark halo; the trench wall
+## in the strip already gives the depth.
 
 const TEX_PATH := "res://assets/tracks/track_strip.png"
 ## Whole strip (both rims + walls + channel). The channel itself is ~80% of it.
 ## Balls are Board.D = 48 apart, so keep this around 1.25x that (60-66).
 const WIDTH := 62.0
-## Colour of the strip's outer asphalt rim, used for the smoothing line.
-const EDGE_COL := Color("4a4a52")
+## Field asphalt colour (sampled from the field image: 71, 74, 83), used for the smoothing line.
+const EDGE_COL := Color("474a53")
 const EDGE_W := 2.0
 
 var tex: Texture2D
@@ -38,7 +40,6 @@ func draw(ci: CanvasItem, track: Track) -> void:
 	if mesh == null or _n != track.pts.size() or not is_equal_approx(_len, track.path_len):
 		_build(track)
 	ci.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	ci.draw_polyline(track.pts, Color(0, 0, 0, 0.22), WIDTH + 4.0, true)  # soft shadow
 	ci.draw_mesh(mesh, tex)
 	ci.draw_polyline(_left, EDGE_COL, EDGE_W, true)
 	ci.draw_polyline(_right, EDGE_COL, EDGE_W, true)
