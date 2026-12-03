@@ -11,7 +11,7 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 | Load an icon by name (`assets/ui/icons/<name>.svg`) | `ui_icons.gd` |
 | Demo content (names, prices, trophies...) | `data/menu_demo.json` via `menu_data.gd` |
 | Top strip: level, trophies, coins, gems | `top_bar.gd` |
-| Bottom nav bar: full-width, sliding pill, icon grow / press animations. Tab order, labels, icons: `TABS`; sizes, colours, times: consts at the top (`BAR_H`, `ICON_OFF`, `ICON_ON`, `FONT_SIZE`, `INK_OFF`, `BAR_COLOR`, `ANIM`) | `nav_bar.gd` |
+| Bottom nav bar: full-width, "expanding pill" style (only the active tab is wide, lifted and shows its label; others are narrow icons). Tab order, labels, icons: `TABS`; sizes, weights, colours, times: consts at the top (`BAR_H`, `LIFT`, `GAP`, `W_ON`, `W_OFF`, `ICON_OFF`, `ICON_ON`, `ICON_DIM`, `FONT_SIZE`, `LABEL_H`, `PILL_INSET`, `PRESS_SCALE`, `BAR_COLOR`, `ANIM`) | `nav_bar.gd` |
 | Assembles top bar + screens + nav bar, tab fade (`FADE`), scaling to the screen, phone safe-area inset, `open()` / `close()`, `play_pressed` | `main_menu.gd` |
 | Home tab (hero + Play, level path, chest slots) | `screens/home_screen.gd` |
 | Shop tab | `screens/shop_screen.gd` |
