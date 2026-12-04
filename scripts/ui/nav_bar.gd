@@ -3,6 +3,7 @@ extends PanelContainer
 ## Bottom tab bar, left to right: shop, cards, home, leaderboard, clan.
 ## Style "expanding pill": only the active tab is wide, lifted above the bar and shows its label;
 ## the other tabs are narrow and show just an icon, with thin separators between them.
+## The bar background is the SVG `nav_bg.svg` (stylized 3D): its top lip keeps its size, the rest is stretched.
 ## The pill is the painted image `Nav_pill.png`: scaled uniformly to the tab width (no distortion),
 ## only its flat middle band is stretched in height so it reaches the bottom edge of the screen.
 ## Tab icons are painted PNGs from assets/ui/icons/ (`UiIcons.png`); `scale` in TABS shrinks one icon.
@@ -21,9 +22,14 @@ const TABS := [
 	{"id": "clan", "label": "کلن", "icon": "Clan", "scale": 0.8},
 ]
 
+const BG_ART := "nav_bg"       ## bar background SVG (assets/ui/icons/nav_bg.svg), drawn over the flat BAR_COLOR fallback
+const BG_PX_PER_UNIT := 2.0    ## the SVG is drawn at 2 texture pixels per design unit (it is 256 px wide for crispness)
+const BG_TOP_UNITS := 18.0     ## height of the top lip (design units) that is never stretched
 const PILL_ART := "Nav_pill"  ## image of the active-tab highlight (assets/ui/icons/Nav_pill.png)
 const PILL_SLICE_TOP := 0.32     ## top part of the image (rounded corners) that is never stretched, as a fraction of its height
 const PILL_SLICE_BOTTOM := 0.10  ## bottom part that is never stretched, as a fraction of its height
+const PAD_X := 6.0         ## panel side padding (design units)
+const PAD_TOP := 4.0       ## panel top padding
 const BAR_H := 68.0        ## height of the tab row (design units)
 const LIFT := 12.0         ## how far the active pill rises above the row
 const GAP := 6.0           ## space between tabs
@@ -52,6 +58,8 @@ var _pill_now := Rect2()   ## where the pill is drawn (design units)
 var _tween: Tween
 var _press_tween := {}
 var _stack: Control
+var _bg_tex: Texture2D
+var _bg_ctl: Control       ## covers the whole bar, draws the background SVG behind everything
 var _pill: NinePatchRect
 var _current := ""
 var _pad_bottom := 8.0
@@ -62,6 +70,14 @@ func _init() -> void:
 	_stack = Control.new()
 	_stack.custom_minimum_size = Vector2(0, BAR_H)
 	add_child(_stack)
+
+	_bg_tex = UiIcons.tex(BG_ART)
+	if _bg_tex != null:
+		_bg_ctl = Control.new()
+		_bg_ctl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bg_ctl.draw.connect(_draw_bg)
+		_stack.add_child(_bg_ctl)
+		resized.connect(_fit_bg)
 
 	# Highlight behind the tabs: painted image, scaled to the active tab.
 	_pill = NinePatchRect.new()
@@ -156,6 +172,23 @@ func _make_tab(t: Dictionary) -> void:
 	_items[id] = {"btn": b, "face": face, "icon": icon, "label": label, "scale": float(t.get("scale", 1.0))}
 
 
+## Background control covers the whole bar (the stack sits inside the panel padding).
+func _fit_bg() -> void:
+	_bg_ctl.position = Vector2(-PAD_X, -PAD_TOP)
+	_bg_ctl.size = size
+
+
+## Top lip drawn at its own size, the rest of the SVG stretched down to the bottom edge.
+func _draw_bg() -> void:
+	var w := _bg_ctl.size.x
+	var h := _bg_ctl.size.y
+	var tw := float(_bg_tex.get_width())
+	var th := float(_bg_tex.get_height())
+	var top_px := BG_TOP_UNITS * BG_PX_PER_UNIT
+	_bg_ctl.draw_texture_rect_region(_bg_tex, Rect2(0.0, 0.0, w, BG_TOP_UNITS), Rect2(0.0, 0.0, tw, top_px))
+	_bg_ctl.draw_texture_rect_region(_bg_tex, Rect2(0.0, BG_TOP_UNITS, w, maxf(h - BG_TOP_UNITS, 0.0)), Rect2(0.0, top_px, tw, th - top_px))
+
+
 ## Fixes the never-stretched top and bottom bands of the pill image (sides are not stretched at all).
 func _slice_pill() -> void:
 	var tex := _pill.texture
@@ -187,9 +220,9 @@ func _apply_panel() -> void:
 	s.shadow_color = Color(0, 0, 0, 0.45)
 	s.shadow_size = 10
 	s.shadow_offset = Vector2(0, -3)
-	s.content_margin_left = 6
-	s.content_margin_right = 6
-	s.content_margin_top = 4
+	s.content_margin_left = PAD_X
+	s.content_margin_right = PAD_X
+	s.content_margin_top = PAD_TOP
 	s.content_margin_bottom = _pad_bottom
 	add_theme_stylebox_override("panel", s)
 

@@ -11,17 +11,17 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 | Load an icon by name: `tex()` = `assets/ui/icons/<name>.svg`, `png()` = painted `assets/ui/icons/<Name>.png` | `ui_icons.gd` |
 | Demo content (names, prices, trophies...) | `data/menu_demo.json` via `menu_data.gd` |
 | Top strip: level, trophies, coins, gems | `top_bar.gd` |
-| Bottom nav bar: full-width, "expanding pill" style (only the active tab is wide, lifted and shows its label; others are narrow icons with thin separators; the pill is the painted image `Nav_pill.png` stretched to the active tab, reaching the screen's bottom edge). Tab order, labels, PNG icon names: `TABS`; pill image: `PILL_ART`; sizes, weights, colours, times: consts at the top (`BAR_H`, `LIFT`, `GAP`, `W_ON`, `W_OFF`, `ICON_OFF`, `ICON_ON`, `ICON_DIM`, `FONT_SIZE`, `LABEL_H`, `PILL_INSET`, `SEP_W`, `SEP_INSET`, `SEP_COLOR`, `PRESS_SCALE`, `BAR_COLOR`, `ANIM`) | `nav_bar.gd` |
+| Bottom nav bar: full-width, "expanding pill" style (only the active tab is wide, lifted and shows its label; others are narrow icons with thin separators). Background = `nav_bg.svg` (top lip keeps its size, the rest stretches: `BG_ART`, `BG_PX_PER_UNIT`, `BG_TOP_UNITS`). The pill is the painted image `Nav_pill.png`, scaled by the tab width (only its middle band stretches in height) and reaching the screen's bottom edge. Tab order, labels, PNG icon names, per-icon `scale`: `TABS`; pill image: `PILL_ART`, `PILL_SLICE_TOP`, `PILL_SLICE_BOTTOM`; sizes, weights, colours, times: consts at the top (`PAD_X`, `PAD_TOP`, `BAR_H`, `LIFT`, `GAP`, `W_ON`, `W_OFF`, `ICON_OFF`, `ICON_ON`, `ICON_DIM`, `FONT_SIZE`, `LABEL_H`, `PILL_INSET`, `SEP_W`, `SEP_INSET`, `SEP_COLOR`, `PRESS_SCALE`, `BAR_COLOR`, `ANIM`) | `nav_bar.gd` |
 | Assembles top bar + screens + nav bar, tab fade (`FADE`), scaling to the screen, phone safe-area inset, `open()` / `close()`, `play_pressed` | `main_menu.gd` |
 | Home tab (hero + Play, level path, chest slots) | `screens/home_screen.gd` |
 | Shop tab | `screens/shop_screen.gd` |
 | Cards tab | `screens/cards_screen.gd` |
 | Leaderboard tab | `screens/leaders_screen.gd` |
 | Clan tab | `screens/clan_screen.gd` |
-| Icon art (15 SVGs + nav PNGs: Chest Cards Home Leaderboard Clan Nav_pill) | `assets/ui/icons/` |
+| Icon art (15 SVGs + `nav_bg.svg` + nav PNGs: Chest Cards Home Leaderboard Clan Nav_pill) | `assets/ui/icons/` |
 
 Tabs, left to right: shop (Chest.png), cards (Cards.png), home (Home.png), leaders (Leaderboard.png), clan (Clan.png). Default tab: home.
-SVG icon names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
+SVG icon names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock (+ `nav_bg`, the nav bar background).
 
 ## Layout (`main_menu.gd`)
 `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + scrolling screen), `NavBar` ].
@@ -49,7 +49,7 @@ The menu is a CanvasLayer (layer 100) with an opaque gradient background, so it 
 - New icon: add `assets/ui/icons/<name>.svg` (viewBox 0 0 64 64, 160x160), use its name anywhere.
 - New nav icon: add `assets/ui/icons/<Name>.png` (transparent) and put `<Name>` in `NavBar.TABS` (`icon`).
 - New look for all buttons / cards / background: only `ui_theme.gd`.
-- Nav bar look or animation speed: only the consts at the top of `nav_bar.gd`.
+- Nav bar look or animation speed: only the consts at the top of `nav_bar.gd`; nav bar background art: `assets/ui/icons/nav_bg.svg` (keep the top 18 viewBox units = the lip, the SVG is 256x192 px for a 128x96 viewBox).
 - Real player data: replace `MenuData.get_data()`; screens do not parse anything themselves.
 - Make a button do something: connect it where it is built (e.g. the price button in `shop_screen.gd`); no button except Play and the tabs is wired yet.
 
