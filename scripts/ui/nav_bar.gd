@@ -38,8 +38,9 @@ const W_OFF := 1.0         ## width weight of an inactive tab
 const ICON_OFF := 50.0     ## inactive icon size
 const ICON_ON := 60.0      ## active icon size
 const ICON_DIM := 1.0      ## opacity of an inactive icon (1.0 = same colours as the active one, lower = faded)
-const FONT_SIZE := 15
-const LABEL_H := 22.0
+const FONT_SIZE := 18
+const LABEL_H := 30.0      ## label box height; must fit the font's full line height or clip_text cuts the text
+const LABEL_LIFT := 6.0    ## how far the label sits up into the icon's bottom edge
 const PILL_INSET := 4.0    ## pill is this much narrower than its tab on each side
 const SEP_W := 2.0         ## separator line width
 const SEP_INSET := 18.0    ## separator is this much shorter than the row at top and bottom
@@ -154,7 +155,7 @@ func _make_tab(t: Dictionary) -> void:
 	label.add_theme_font_size_override("font_size", FONT_SIZE)
 	label.add_theme_color_override("font_color", Color.WHITE)
 	label.add_theme_color_override("font_outline_color", UiTheme.TURQ_DARK)
-	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_constant_override("outline_size", UiTheme.OUTLINE_SIZE)
 	var f := UiTheme.font()
 	if f != null:
 		label.add_theme_font_override("font", f)
@@ -295,7 +296,7 @@ func _layout() -> void:
 		icon.size = Vector2(si, si)
 		icon.modulate.a = lerpf(ICON_DIM, 1.0, o)
 		var label: Label = it.label
-		label.position = Vector2(0.0, top + s - 4.0)
+		label.position = Vector2(0.0, top + s - LABEL_LIFT)
 		label.size = Vector2(r.size.x, LABEL_H)
 		label.modulate.a = o
 	_layout_separators(weights, open)
