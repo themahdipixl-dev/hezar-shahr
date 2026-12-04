@@ -22,16 +22,19 @@ const CREAM := Color("fff4d6")
 const LOCKED := Color("56628c")
 const LOCKED_DARK := Color("2b3560")
 const FONT_PATH := "res://assets/ui/fonts/Lalezar-Regular.ttf"
+const OUTLINE_SIZE := 2    ## thickness of the dark outline around menu text (thinner = crisper)
 
 static var _font: Font
 static var _font_checked := false
 
 
+## The game font with sharp rendering settings (the menu is drawn scaled, so soft edges show quickly).
 static func font() -> Font:
 	if not _font_checked:
 		_font_checked = true
 		if ResourceLoader.exists(FONT_PATH):
 			_font = load(FONT_PATH)
+			_sharpen(_font)
 	return _font
 
 
@@ -118,3 +121,13 @@ static func fa(n: int) -> String:
 			out += "٬"
 		out += String.chr(0x06F0 + int(s[i]))
 	return ("-" if n < 0 else "") + out
+
+
+static func _sharpen(f: Font) -> void:
+	var ff := f as FontFile
+	if ff == null:
+		return
+	ff.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	ff.hinting = TextServer.HINTING_LIGHT
+	ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
+	ff.generate_mipmaps = false

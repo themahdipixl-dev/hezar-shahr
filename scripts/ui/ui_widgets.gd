@@ -12,7 +12,7 @@ static func label(text: String, size := 18, color := UiTheme.CREAM, align := HOR
 	l.add_theme_color_override("font_color", color)
 	if outlined:
 		l.add_theme_color_override("font_outline_color", UiTheme.NAVY)
-		l.add_theme_constant_override("outline_size", 4)
+		l.add_theme_constant_override("outline_size", UiTheme.OUTLINE_SIZE)
 	var f := UiTheme.font()
 	if f != null:
 		l.add_theme_font_override("font", f)
