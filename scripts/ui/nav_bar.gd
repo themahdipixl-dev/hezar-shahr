@@ -5,19 +5,20 @@ extends PanelContainer
 ## the other tabs are narrow and show just an icon, with thin separators between them.
 ## The pill is the painted image `Nav_pill.png`: scaled uniformly to the tab width (no distortion),
 ## only its flat middle band is stretched in height so it reaches the bottom edge of the screen.
-## Tab icons are painted PNGs from assets/ui/icons/ (`UiIcons.png`).
+## Tab icons are painted PNGs from assets/ui/icons/ (`UiIcons.png`); `scale` in TABS shrinks one icon.
 ## One tween value drives everything (tab widths, pill, icon size, label fade).
+## Only the pill springs past its target; tab widths, icons and labels use the clamped value so neighbours do not jitter.
 ## Emits `selected(id)` when a tab is pressed; select(id) only highlights.
 ## Must not: know about screens or game state.
 
 signal selected(id: String)
 
 const TABS := [
-	{"id": "shop", "label": "فروشگاه", "icon": "Chest"},
-	{"id": "cards", "label": "کارت‌ها", "icon": "Cards"},
-	{"id": "home", "label": "خانه", "icon": "Home"},
-	{"id": "leaders", "label": "رتبه‌بندی", "icon": "Leaderboard"},
-	{"id": "clan", "label": "کلن", "icon": "Clan"},
+	{"id": "shop", "label": "فروشگاه", "icon": "Chest", "scale": 0.8},
+	{"id": "cards", "label": "کارت‌ها", "icon": "Cards", "scale": 1.0},
+	{"id": "home", "label": "خانه", "icon": "Home", "scale": 1.0},
+	{"id": "leaders", "label": "رتبه‌بندی", "icon": "Leaderboard", "scale": 1.0},
+	{"id": "clan", "label": "کلن", "icon": "Clan", "scale": 0.8},
 ]
 
 const PILL_ART := "Nav_pill"  ## image of the active-tab highlight (assets/ui/icons/Nav_pill.png)
@@ -41,7 +42,7 @@ const PRESS_SCALE := 0.9
 const BAR_COLOR := Color("070d2e")
 const ANIM := 0.35
 
-var _items := {}           ## id -> {btn, face, icon, label}
+var _items := {}           ## id -> {btn, face, icon, label, scale}
 var _seps: Array[ColorRect] = []
 var _from := {}            ## id -> width weight at the start of the tween
 var _to := {}              ## id -> width weight at the end of the tween
@@ -152,7 +153,7 @@ func _make_tab(t: Dictionary) -> void:
 	b.button_up.connect(_press.bind(id, 1.0))
 	_stack.add_child(b)
 
-	_items[id] = {"btn": b, "face": face, "icon": icon, "label": label}
+	_items[id] = {"btn": b, "face": face, "icon": icon, "label": label, "scale": float(t.get("scale", 1.0))}
 
 
 ## Fixes the never-stretched top and bottom bands of the pill image (sides are not stretched at all).
@@ -200,11 +201,13 @@ func _target_weights(active: String) -> Dictionary:
 	return w
 
 
-## Width weights at the current tween progress.
+## Width weights at the current tween progress. Uses the clamped progress: the spring overshoot
+## (TRANS_BACK) would otherwise make the neighbouring tabs shrink and grow again at the end (jitter).
 func _blend() -> Dictionary:
+	var k := clampf(_k, 0.0, 1.0)
 	var w := {}
 	for t in TABS:
-		w[t.id] = lerpf(_from[t.id], _to[t.id], _k)
+		w[t.id] = lerpf(_from[t.id], _to[t.id], k)
 	return w
 
 
@@ -254,8 +257,9 @@ func _layout() -> void:
 		var s := lerpf(ICON_OFF, ICON_ON, o)
 		var top := lerpf((BAR_H - ICON_OFF) * 0.5, 8.0 - LIFT, o)
 		var icon: TextureRect = it.icon
-		icon.position = Vector2((r.size.x - s) * 0.5, top)
-		icon.size = Vector2(s, s)
+		var si: float = s * it.scale           ## drawn icon size, centred in the s x s box so the label does not move
+		icon.position = Vector2(roundf((r.size.x - si) * 0.5), roundf(top + (s - si) * 0.5))
+		icon.size = Vector2(si, si)
 		icon.modulate.a = lerpf(ICON_DIM, 1.0, o)
 		var label: Label = it.label
 		label.position = Vector2(0.0, top + s - 4.0)
