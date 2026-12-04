@@ -8,6 +8,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 - There is no other game scene. Gameplay objects, the HUD and the main menu are all created in code.
 - The game starts on the main menu (`scripts/ui/`, CanvasLayer 100, covers everything). Play -> level 1. The win/lose overlay has a "منو" button back to the menu.
 - `tools/path_editor.tscn` is the level editor dev tool (run it with F6 / Run Current Scene), not part of the game.
+- `scenes/ui_proto.tscn` is a preview scene for the `scripts/ui_proto/` menu prototype (run it with F6), not part of the game.
 
 ## Which file to open for what
 | Task | File |
@@ -24,6 +25,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 | Level data (add/edit levels, layouts, difficulty curve) | `data/levels/<chapter>.json` |
 | Level JSON loader, difficulty curve, path generators | `scripts/level_data.gd` |
 | **Main menu** (shop / cards / home / leaderboard / clan tabs): anything | `scripts/ui/README.md` first (it has its own file map), then only the one file |
+| **UI prototype** (exact port of the HTML menu, `Hz*` classes, preview only): anything | `scripts/ui_proto/README.md` first (it has its own file map), then only the one file |
 | Menu demo content (names, prices, trophies, chests) | `data/menu_demo.json` |
 | Level editor canvas (draw path, switch levels, save) | `tools/path_editor.gd` |
 | Level editor touch UI (Path / Level / Chapter / File pages) | `tools/level_panel.gd` |
@@ -75,6 +77,12 @@ Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized SVG
 - Icons: `assets/ui/icons/<name>.svg` (15 small text SVGs, 64x64 viewBox). Names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
 - Not wired yet: shop / clan / card buttons do nothing, chests do not open, trophies/coins/gems are demo numbers, no progress saving.
 
+## UI prototype (summary; full map in `scripts/ui_proto/README.md`)
+A second, pixel-exact Godot port of the same HTML prototype (gradient boxes, 430px design width scaled to the screen), kept apart from the
+game menu. Classes are prefixed `Hz`, so they do not clash with `UiTheme` / `NavBar`. Nothing in the game uses it yet; preview it with
+`scenes/ui_proto.tscn` (F6). To use it in the game, add `HzMenu.new()` to a scene and connect its `play_pressed` signal.
+Icons are SVG text inside `hz_icons.gd` (no files needed); the font is `assets/fonts/Vazirmatn.ttf` (falls back to the default font if missing).
+
 ## Art
 Art is being made and will progressively replace the code-drawn placeholders.
 - Field image: `assets/fields/Tehran_field.webp` (~5MB, in use as the level background).
@@ -87,7 +95,7 @@ Art is being made and will progressively replace the code-drawn placeholders.
     first point (against the path direction), so balls come out from under it. Optional.
 - Menu icons: `assets/ui/icons/*.svg` (see above). Safe to open, but only when changing an icon.
 - Placeholder visuals to swap for art: `ball_style.gd` (balls), `board_renderer.gd` (lane, shooter, effects), `hud.gd` (buttons/overlay).
-- Optional Persian font: `assets/fonts/Vazirmatn.ttf` (loaded by `hud.gd` and `ui_theme.gd` if present).
+- Optional Persian font: `assets/fonts/Vazirmatn.ttf` (loaded by `hud.gd`, `ui_theme.gd` and `hz_theme.gd` if present).
 
 ## Conventions
 - GDScript, tabs for indentation, static typing where practical. JSON files also use tabs.
@@ -95,11 +103,14 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - Colors are hex strings: `Color("RRGGBB")` in code, `"RRGGBB"` in JSON.
 - Data (levels, cards, menu demo content) lives in `data/` and `cards.gd`, not in code files that run the game.
 - Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; menu: MainMenu, TopBar, NavBar,
-  HomeScreen, ShopScreen, CardsScreen, LeadersScreen, ClanScreen, UiTheme, UiWidgets, UiIcons, MenuData; tools: LevelPanel, ChapterEdit, UiKit).
+  HomeScreen, ShopScreen, CardsScreen, LeadersScreen, ClanScreen, UiTheme, UiWidgets, UiIcons, MenuData; UI prototype: HzMenu, HzTopBar, HzNav,
+  HzScreens, HzTheme, HzBox, HzButton, HzWidgets, HzBackground, HzIcons; tools: LevelPanel, ChapterEdit, UiKit).
   Avoid circular dependencies between them: Board -> BallStyle/Track; BoardRenderer -> Board/Track/BallStyle/FieldBackground;
   LevelData -> BallStyle; ChapterEdit -> LevelData/FieldBackground; LevelPanel -> UiKit/ChapterEdit/LevelData/BallStyle;
   MainMenu -> TopBar/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; screens read data only through MenuData;
-  game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/, nothing in scripts/ui/ depends on Board/Hud.
+  HzMenu -> HzTopBar/HzNav/HzScreens -> HzButton/HzWidgets -> HzTheme/HzBox/HzIcons (HzBackground is used by HzMenu only);
+  game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/, nothing in scripts/ui/ depends on Board/Hud,
+  nothing in scripts/ui_proto/ depends on anything outside it.
 - Menu numbers are shown with Persian digits via `UiTheme.fa(n)`; JSON text that already has Persian digits is used as-is.
 
 ## Code organization (keep everything easy to find)
