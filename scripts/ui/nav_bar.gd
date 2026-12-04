@@ -3,7 +3,8 @@ extends PanelContainer
 ## Bottom tab bar, left to right: shop, cards, home, leaderboard, clan.
 ## Style "expanding pill": only the active tab is wide, lifted above the bar and shows its label;
 ## the other tabs are narrow and show just an icon, with thin separators between them.
-## The pill is the painted image `Nav_pill.png` (stretched), it reaches the bottom edge of the screen.
+## The pill is the painted image `Nav_pill.png`: scaled uniformly to the tab width (no distortion),
+## only its flat middle band is stretched in height so it reaches the bottom edge of the screen.
 ## Tab icons are painted PNGs from assets/ui/icons/ (`UiIcons.png`).
 ## One tween value drives everything (tab widths, pill, icon size, label fade).
 ## Emits `selected(id)` when a tab is pressed; select(id) only highlights.
@@ -20,6 +21,8 @@ const TABS := [
 ]
 
 const PILL_ART := "Nav_pill"  ## image of the active-tab highlight (assets/ui/icons/Nav_pill.png)
+const PILL_SLICE_TOP := 0.32     ## top part of the image (rounded corners) that is never stretched, as a fraction of its height
+const PILL_SLICE_BOTTOM := 0.10  ## bottom part that is never stretched, as a fraction of its height
 const BAR_H := 68.0        ## height of the tab row (design units)
 const LIFT := 12.0         ## how far the active pill rises above the row
 const GAP := 6.0           ## space between tabs
@@ -44,10 +47,11 @@ var _from := {}            ## id -> width weight at the start of the tween
 var _to := {}              ## id -> width weight at the end of the tween
 var _k := 1.0              ## tween progress 0..1 (TRANS_BACK may overshoot a little)
 var _pill_from := Rect2()
+var _pill_now := Rect2()   ## where the pill is drawn (design units)
 var _tween: Tween
 var _press_tween := {}
 var _stack: Control
-var _pill: TextureRect
+var _pill: NinePatchRect
 var _current := ""
 var _pad_bottom := 8.0
 
@@ -58,15 +62,16 @@ func _init() -> void:
 	_stack.custom_minimum_size = Vector2(0, BAR_H)
 	add_child(_stack)
 
-	# Highlight behind the tabs: painted image, stretched to the active tab.
-	_pill = TextureRect.new()
+	# Highlight behind the tabs: painted image, scaled to the active tab.
+	_pill = NinePatchRect.new()
 	_pill.texture = UiIcons.png(PILL_ART)
-	_pill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_pill.stretch_mode = TextureRect.STRETCH_SCALE
+	_pill.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_STRETCH
+	_pill.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_STRETCH
 	_pill.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pill.visible = false
 	_stack.add_child(_pill)
+	_slice_pill()
 
 	for i in TABS.size() - 1:
 		var sep := ColorRect.new()
@@ -95,7 +100,7 @@ func select(id: String) -> void:
 		return
 	var first := _current == ""
 	_from = _blend()
-	_pill_from = Rect2(_pill.position, _pill.size)
+	_pill_from = _pill_now
 	_current = id
 	_to = _target_weights(id)
 	if _tween != null and _tween.is_valid():
@@ -148,6 +153,30 @@ func _make_tab(t: Dictionary) -> void:
 	_stack.add_child(b)
 
 	_items[id] = {"btn": b, "face": face, "icon": icon, "label": label}
+
+
+## Fixes the never-stretched top and bottom bands of the pill image (sides are not stretched at all).
+func _slice_pill() -> void:
+	var tex := _pill.texture
+	if tex == null:
+		return
+	_pill.patch_margin_top = roundi(tex.get_height() * PILL_SLICE_TOP)
+	_pill.patch_margin_bottom = roundi(tex.get_height() * PILL_SLICE_BOTTOM)
+	_pill.patch_margin_left = roundi(tex.get_width() * 0.3)
+	_pill.patch_margin_right = roundi(tex.get_width() * 0.3)
+
+
+## Draws the pill in `r`: uniform scale by width, only the middle band grows to reach the height.
+func _place_pill(r: Rect2) -> void:
+	_pill_now = r
+	var tex := _pill.texture
+	if tex == null:
+		return
+	var s := maxf(r.size.x, 1.0) / float(tex.get_width())
+	_pill.pivot_offset = Vector2.ZERO
+	_pill.scale = Vector2(s, s)
+	_pill.position = r.position
+	_pill.size = Vector2(tex.get_width(), maxf(r.size.y, 1.0) / s)
 
 
 func _apply_panel() -> void:
@@ -235,8 +264,7 @@ func _layout() -> void:
 	_layout_separators(weights, open)
 	var to := _pill_rect(_rect_of(_to, _current))
 	var from := _pill_from if _pill_from.size.x > 0.0 else to
-	_pill.position = from.position.lerp(to.position, _k)
-	_pill.size = from.size.lerp(to.size, _k)
+	_place_pill(Rect2(from.position.lerp(to.position, _k), from.size.lerp(to.size, _k)))
 
 
 ## Thin line in the middle of each gap; fades out next to the active tab.
