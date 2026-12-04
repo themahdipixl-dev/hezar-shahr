@@ -11,7 +11,7 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 | Load an icon by name (`assets/ui/icons/<name>.svg`) | `ui_icons.gd` |
 | Demo content (names, prices, trophies...) | `data/menu_demo.json` via `menu_data.gd` |
 | Top strip: level, trophies, coins, gems | `top_bar.gd` |
-| Bottom nav bar: full-width, "expanding pill" style (only the active tab is wide, lifted and shows its label; others are narrow icons). Tab order, labels, icons: `TABS`; sizes, weights, colours, times: consts at the top (`BAR_H`, `LIFT`, `GAP`, `W_ON`, `W_OFF`, `ICON_OFF`, `ICON_ON`, `ICON_DIM`, `FONT_SIZE`, `LABEL_H`, `PILL_INSET`, `PRESS_SCALE`, `BAR_COLOR`, `ANIM`) | `nav_bar.gd` |
+| Bottom nav bar: full-width, "expanding pill" style (only the active tab is wide, lifted and shows its label; others are narrow icons with thin separators; the pill is rounded on top only and reaches the screen's bottom edge). Tab order, labels, icons: `TABS`; sizes, weights, colours, times: consts at the top (`BAR_H`, `LIFT`, `GAP`, `W_ON`, `W_OFF`, `ICON_OFF`, `ICON_ON`, `ICON_DIM`, `FONT_SIZE`, `LABEL_H`, `PILL_INSET`, `PILL_RADIUS`, `SEP_W`, `SEP_INSET`, `SEP_COLOR`, `PRESS_SCALE`, `BAR_COLOR`, `ANIM`) | `nav_bar.gd` |
 | Assembles top bar + screens + nav bar, tab fade (`FADE`), scaling to the screen, phone safe-area inset, `open()` / `close()`, `play_pressed` | `main_menu.gd` |
 | Home tab (hero + Play, level path, chest slots) | `screens/home_screen.gd` |
 | Shop tab | `screens/shop_screen.gd` |
@@ -20,7 +20,7 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 | Clan tab | `screens/clan_screen.gd` |
 | Icon art (15 SVGs) | `assets/ui/icons/*.svg` |
 
-Tabs, left to right: shop, cards, home, leaders, clan. Default tab: home.
+Tabs, left to right: shop (chest icon), cards, home, leaders (crown icon), clan. Default tab: home.
 Icon names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
 
 ## Layout (`main_menu.gd`)

@@ -1,8 +1,9 @@
 class_name NavBar
 extends PanelContainer
 ## Bottom tab bar, left to right: shop, cards, home, leaderboard, clan.
-## Style "expanding pill" (Clash Royale like): only the active tab is wide, lifted above the bar
-## and shows its label; the other tabs are narrow and show just an icon.
+## Style "expanding pill": only the active tab is wide, lifted above the bar and shows its label;
+## the other tabs are narrow and show just an icon, with thin separators between them.
+## The pill is rounded on top only and reaches the bottom edge of the screen.
 ## One tween value drives everything (tab widths, pill, icon size, label fade).
 ## Emits `selected(id)` when a tab is pressed; select(id) only highlights.
 ## Must not: know about screens or game state.
@@ -10,7 +11,7 @@ extends PanelContainer
 signal selected(id: String)
 
 const TABS := [
-	{"id": "shop", "label": "فروشگاه", "icon": "shop"},
+	{"id": "shop", "label": "فروشگاه", "icon": "chest"},
 	{"id": "cards", "label": "کارت‌ها", "icon": "cards"},
 	{"id": "home", "label": "خانه", "icon": "home"},
 	{"id": "leaders", "label": "رتبه‌بندی", "icon": "crown"},
@@ -18,21 +19,26 @@ const TABS := [
 ]
 
 const BAR_H := 84.0        ## height of the tab row (design units)
-const LIFT := 12.0         ## how far the active pill rises above the row
+const LIFT := 16.0         ## how far the active pill rises above the row
 const GAP := 6.0           ## space between tabs
 const W_ON := 2.3          ## width weight of the active tab
 const W_OFF := 1.0         ## width weight of an inactive tab
 const ICON_OFF := 38.0
-const ICON_ON := 50.0
-const ICON_DIM := 0.8      ## opacity of an inactive icon
+const ICON_ON := 58.0
+const ICON_DIM := 0.85     ## opacity of an inactive icon
 const FONT_SIZE := 15
 const LABEL_H := 22.0
 const PILL_INSET := 2.0    ## pill is this much narrower than its tab on each side
+const PILL_RADIUS := 22    ## top corner radius of the pill
+const SEP_W := 2.0         ## separator line width
+const SEP_INSET := 18.0    ## separator is this much shorter than the row at top and bottom
+const SEP_COLOR := Color(1, 1, 1, 0.09)
 const PRESS_SCALE := 0.9
 const BAR_COLOR := Color("070d2e")
 const ANIM := 0.35
 
 var _items := {}           ## id -> {btn, face, icon, label}
+var _seps: Array[ColorRect] = []
 var _from := {}            ## id -> width weight at the start of the tween
 var _to := {}              ## id -> width weight at the end of the tween
 var _k := 1.0              ## tween progress 0..1 (TRANS_BACK may overshoot a little)
@@ -51,18 +57,25 @@ func _init() -> void:
 	_stack.custom_minimum_size = Vector2(0, BAR_H)
 	add_child(_stack)
 
-	# Highlight behind the tabs.
+	# Highlight behind the tabs: rounded on top, flat on the bottom.
 	_pill = Panel.new()
 	_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ps := UiTheme.flat(UiTheme.TURQ, 18)
-	ps.border_width_bottom = 4
-	ps.border_color = UiTheme.TURQ_DARK
+	var ps := UiTheme.flat(UiTheme.TURQ, PILL_RADIUS)
+	ps.corner_radius_bottom_left = 0
+	ps.corner_radius_bottom_right = 0
 	ps.shadow_color = Color(0, 0, 0, 0.35)
-	ps.shadow_size = 4
-	ps.shadow_offset = Vector2(0, 3)
+	ps.shadow_size = 5
+	ps.shadow_offset = Vector2(0, 2)
 	_pill.add_theme_stylebox_override("panel", ps)
 	_pill.visible = false
 	_stack.add_child(_pill)
+
+	for i in TABS.size() - 1:
+		var sep := ColorRect.new()
+		sep.color = SEP_COLOR
+		sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_stack.add_child(sep)
+		_seps.append(sep)
 
 	for t in TABS:
 		_make_tab(t)
@@ -76,6 +89,7 @@ func _init() -> void:
 func set_bottom_inset(units: float) -> void:
 	_pad_bottom = 8.0 + maxf(0.0, units)
 	_apply_panel()
+	_layout()
 
 
 func select(id: String) -> void:
@@ -118,6 +132,8 @@ func _make_tab(t: Dictionary) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", FONT_SIZE)
 	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_color_override("font_outline_color", UiTheme.TURQ_DARK)
+	label.add_theme_constant_override("outline_size", 4)
 	var f := UiTheme.font()
 	if f != null:
 		label.add_theme_font_override("font", f)
@@ -179,8 +195,9 @@ func _rect_of(weights: Dictionary, id: String) -> Rect2:
 	return Rect2()
 
 
+## Pill covers the active tab, rises LIFT above the row and runs down to the screen edge.
 func _pill_rect(tab: Rect2) -> Rect2:
-	return Rect2(tab.position.x + PILL_INSET, -LIFT, maxf(0.0, tab.size.x - PILL_INSET * 2.0), BAR_H + LIFT)
+	return Rect2(tab.position.x + PILL_INSET, -LIFT, maxf(0.0, tab.size.x - PILL_INSET * 2.0), BAR_H + LIFT + _pad_bottom)
 
 
 func _set_k(k: float) -> void:
@@ -192,10 +209,12 @@ func _layout() -> void:
 	if _current == "" or _stack.size.x <= 0.0:
 		return
 	var weights := _blend()
+	var open := {}             ## id -> 0 (inactive) .. 1 (active)
 	for t in TABS:
 		var id: String = t.id
 		var r := _rect_of(weights, id)
 		var o := clampf((weights[id] - W_OFF) / (W_ON - W_OFF), 0.0, 1.0)
+		open[id] = o
 		var it: Dictionary = _items[id]
 		var b: Button = it.btn
 		b.position = r.position
@@ -211,13 +230,26 @@ func _layout() -> void:
 		icon.size = Vector2(s, s)
 		icon.modulate.a = lerpf(ICON_DIM, 1.0, o)
 		var label: Label = it.label
-		label.position = Vector2(0.0, top + s)
+		label.position = Vector2(0.0, top + s - 4.0)
 		label.size = Vector2(r.size.x, LABEL_H)
 		label.modulate.a = o
+	_layout_separators(weights, open)
 	var to := _pill_rect(_rect_of(_to, _current))
 	var from := _pill_from if _pill_from.size.x > 0.0 else to
 	_pill.position = from.position.lerp(to.position, _k)
 	_pill.size = from.size.lerp(to.size, _k)
+
+
+## Thin line in the middle of each gap; fades out next to the active tab.
+func _layout_separators(weights: Dictionary, open: Dictionary) -> void:
+	for i in _seps.size():
+		var left: String = TABS[i].id
+		var right: String = TABS[i + 1].id
+		var r := _rect_of(weights, left)
+		var sep := _seps[i]
+		sep.position = Vector2(r.end.x + GAP * 0.5 - SEP_W * 0.5, SEP_INSET)
+		sep.size = Vector2(SEP_W, BAR_H - SEP_INSET * 2.0)
+		sep.modulate.a = 1.0 - maxf(open[left], open[right])
 
 
 ## Small squash when the finger is down, springs back on release.
