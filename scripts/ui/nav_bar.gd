@@ -3,7 +3,8 @@ extends PanelContainer
 ## Bottom tab bar, left to right: shop, cards, home, leaderboard, clan.
 ## Style "expanding pill": only the active tab is wide, lifted above the bar and shows its label;
 ## the other tabs are narrow and show just an icon, with thin separators between them.
-## The pill is rounded on top only and reaches the bottom edge of the screen.
+## The pill is the painted image `Nav_pill.png` (stretched), it reaches the bottom edge of the screen.
+## Tab icons are painted PNGs from assets/ui/icons/ (`UiIcons.png`).
 ## One tween value drives everything (tab widths, pill, icon size, label fade).
 ## Emits `selected(id)` when a tab is pressed; select(id) only highlights.
 ## Must not: know about screens or game state.
@@ -11,13 +12,14 @@ extends PanelContainer
 signal selected(id: String)
 
 const TABS := [
-	{"id": "shop", "label": "فروشگاه", "icon": "chest"},
-	{"id": "cards", "label": "کارت‌ها", "icon": "cards"},
-	{"id": "home", "label": "خانه", "icon": "home"},
-	{"id": "leaders", "label": "رتبه‌بندی", "icon": "crown"},
-	{"id": "clan", "label": "کلن", "icon": "clan"},
+	{"id": "shop", "label": "فروشگاه", "icon": "Chest"},
+	{"id": "cards", "label": "کارت‌ها", "icon": "Cards"},
+	{"id": "home", "label": "خانه", "icon": "Home"},
+	{"id": "leaders", "label": "رتبه‌بندی", "icon": "Leaderboard"},
+	{"id": "clan", "label": "کلن", "icon": "Clan"},
 ]
 
+const PILL_ART := "Nav_pill"  ## image of the active-tab highlight (assets/ui/icons/Nav_pill.png)
 const BAR_H := 68.0        ## height of the tab row (design units)
 const LIFT := 12.0         ## how far the active pill rises above the row
 const GAP := 6.0           ## space between tabs
@@ -29,7 +31,6 @@ const ICON_DIM := 0.85     ## opacity of an inactive icon
 const FONT_SIZE := 15
 const LABEL_H := 22.0
 const PILL_INSET := 4.0    ## pill is this much narrower than its tab on each side
-const PILL_RADIUS := 22    ## top corner radius of the pill
 const SEP_W := 2.0         ## separator line width
 const SEP_INSET := 18.0    ## separator is this much shorter than the row at top and bottom
 const SEP_COLOR := Color(1, 1, 1, 0.09)
@@ -46,7 +47,7 @@ var _pill_from := Rect2()
 var _tween: Tween
 var _press_tween := {}
 var _stack: Control
-var _pill: Panel
+var _pill: TextureRect
 var _current := ""
 var _pad_bottom := 8.0
 
@@ -57,16 +58,13 @@ func _init() -> void:
 	_stack.custom_minimum_size = Vector2(0, BAR_H)
 	add_child(_stack)
 
-	# Highlight behind the tabs: rounded on top, flat on the bottom.
-	_pill = Panel.new()
+	# Highlight behind the tabs: painted image, stretched to the active tab.
+	_pill = TextureRect.new()
+	_pill.texture = UiIcons.png(PILL_ART)
+	_pill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pill.stretch_mode = TextureRect.STRETCH_SCALE
+	_pill.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ps := UiTheme.flat(UiTheme.TURQ, PILL_RADIUS)
-	ps.corner_radius_bottom_left = 0
-	ps.corner_radius_bottom_right = 0
-	ps.shadow_color = Color(0, 0, 0, 0.35)
-	ps.shadow_size = 5
-	ps.shadow_offset = Vector2(0, 2)
-	_pill.add_theme_stylebox_override("panel", ps)
 	_pill.visible = false
 	_stack.add_child(_pill)
 
@@ -118,9 +116,10 @@ func _make_tab(t: Dictionary) -> void:
 	_stack.add_child(face)
 
 	var icon := TextureRect.new()
-	icon.texture = UiIcons.tex(t.icon)
+	icon.texture = UiIcons.png(t.icon)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.add_child(icon)
 
