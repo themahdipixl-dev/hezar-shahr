@@ -37,7 +37,7 @@ const W_ON := 1.7          ## width weight of the active tab
 const W_OFF := 1.0         ## width weight of an inactive tab
 const ICON_OFF := 50.0     ## inactive icon size
 const ICON_ON := 60.0      ## active icon size
-const ICON_DIM := 0.85     ## opacity of an inactive icon
+const ICON_DIM := 1.0      ## opacity of an inactive icon (1.0 = same colours as the active one, lower = faded)
 const FONT_SIZE := 15
 const LABEL_H := 22.0
 const PILL_INSET := 4.0    ## pill is this much narrower than its tab on each side
