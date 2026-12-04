@@ -2,6 +2,7 @@ class_name UiTheme
 extends RefCounted
 ## Colours, font and the chunky "3D" boxes (flat face + thick darker bottom edge + drop shadow)
 ## shared by every menu screen. Change the look of the whole menu here.
+## The one game font is Yekan Bakh Bold; it is also the project default font (project.godot, gui/theme/custom_font).
 
 const NAVY := Color("0b1238")
 const LAPIS := Color("1b2a72")
@@ -20,7 +21,7 @@ const GREEN_TEXT := Color("06330f")
 const CREAM := Color("fff4d6")
 const LOCKED := Color("56628c")
 const LOCKED_DARK := Color("2b3560")
-const FONT_PATH := "res://assets/fonts/Vazirmatn.ttf"
+const FONT_PATH := "res://assets/ui/fonts/YekanBakh-Bold [@ClubEdits].ttf"
 
 static var _font: Font
 static var _font_checked := false

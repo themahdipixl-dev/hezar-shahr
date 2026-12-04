@@ -3,6 +3,7 @@ extends RefCounted
 ## HUD and menu controls built in code: title/score/left labels, ability button,
 ## card buttons and the win/lose/start overlay. Holds no game rules; game.gd
 ## passes in callbacks (build) and values to show (refresh).
+## Font: none set here, the project default font is used (project.godot, gui/theme/custom_font).
 
 var cream := Color("F4EBDD")
 
@@ -62,11 +63,6 @@ func build(parent: Node, cards: Array, on_ability: Callable, on_card: Callable, 
 	root_ctrl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root_ctrl)
-	# Optional Persian font: drop Vazirmatn.ttf into assets/fonts/
-	if ResourceLoader.exists("res://assets/fonts/Vazirmatn.ttf"):
-		var th := Theme.new()
-		th.default_font = load("res://assets/fonts/Vazirmatn.ttf")
-		root_ctrl.theme = th
 
 	title_label = _label("", Vector2(360, 18), Vector2(340, 44), 30, HORIZONTAL_ALIGNMENT_RIGHT)
 	score_label = _label("", Vector2(20, 18), Vector2(300, 44), 30, HORIZONTAL_ALIGNMENT_LEFT)

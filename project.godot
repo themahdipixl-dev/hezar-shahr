@@ -17,6 +17,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
 
+[gui]
+
+theme/custom_font="res://assets/ui/fonts/YekanBakh-Bold [@ClubEdits].ttf"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
