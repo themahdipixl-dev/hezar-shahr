@@ -17,7 +17,7 @@ const TABS := [
 	{"id": "shop", "label": "فروشگاه", "icon": "Chest", "scale": 0.8},
 	{"id": "cards", "label": "کارت‌ها", "icon": "Cards", "scale": 1.0},
 	{"id": "home", "label": "خانه", "icon": "Home", "scale": 1.0},
-	{"id": "leaders", "label": "رتبه‌بندی", "icon": "Leaderboard", "scale": 1.0},
+	{"id": "leaders", "label": "رتبه‌بندی", "icon": "Leaderboard", "scale": 0.9},
 	{"id": "clan", "label": "کلن", "icon": "Clan", "scale": 0.8},
 ]
 
