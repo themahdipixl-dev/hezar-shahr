@@ -18,13 +18,13 @@ const TABS := [
 	{"id": "clan", "label": "کلن", "icon": "clan"},
 ]
 
-const BAR_H := 68.0        ## height of the tab row (design units)
+const BAR_H := 80.0        ## height of the tab row (design units)
 const LIFT := 12.0         ## how far the active pill rises above the row
 const GAP := 6.0           ## space between tabs
 const W_ON := 1.7          ## width weight of the active tab
 const W_OFF := 1.0         ## width weight of an inactive tab
-const ICON_OFF := 32.0
-const ICON_ON := 48.0
+const ICON_OFF := 40.0
+const ICON_ON := 60.0
 const ICON_DIM := 0.85     ## opacity of an inactive icon
 const FONT_SIZE := 15
 const LABEL_H := 22.0
