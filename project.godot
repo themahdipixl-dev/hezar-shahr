@@ -19,7 +19,7 @@ window/handheld/orientation=1
 
 [gui]
 
-theme/custom_font="res://assets/ui/fonts/YekanBakh-Bold [@ClubEdits].ttf"
+theme/custom_font="res://assets/ui/fonts/Lalezar-Regular.ttf"
 
 [rendering]
 

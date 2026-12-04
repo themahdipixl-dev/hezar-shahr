@@ -10,18 +10,18 @@ const PAGE := Color("0a0f2e")
 const GOLD := Color("f5b82e")
 const GOLD_D := Color("a8620f")
 const CREAM := Color("fff4d6")
-const FONT_PATH := "res://assets/ui/fonts/YekanBakh-Bold [@ClubEdits].ttf"
-const W_BODY := 500          ## weight ids the screens ask for; the one game font has a single weight (Bold), so all map to it
+const FONT_PATH := "res://assets/ui/fonts/Lalezar-Regular.ttf"
+const W_BODY := 500          ## weight ids the screens ask for; the one game font has a single weight, so all map to it
 const W_BOLD := 800
 const W_BLACK := 900
-const ASCENT := 1.0254       ## font ascent / font size (measured on the old Vazirmatn, re-measure for Yekan Bakh)
-const LINE := 1.5625         ## line height / font size (measured on the old Vazirmatn, re-measure for Yekan Bakh)
+const ASCENT := 1.0254       ## font ascent / font size (measured on the old Vazirmatn, re-measure for Lalezar)
+const LINE := 1.5625         ## line height / font size (measured on the old Vazirmatn, re-measure for Lalezar)
 
 static var _font: Font
 static var _font_checked := false
 
 
-## Yekan Bakh Bold, the one game font. `_weight` is accepted so callers keep their weight ids. Falls back to the default font if the file is missing.
+## Lalezar, the one game font. `_weight` is accepted so callers keep their weight ids. Falls back to the default font if the file is missing.
 static func font(_weight := W_BODY) -> Font:
 	if not _font_checked:
 		_font_checked = true
