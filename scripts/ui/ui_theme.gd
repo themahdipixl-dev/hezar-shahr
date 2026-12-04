@@ -3,6 +3,7 @@ extends RefCounted
 ## Colours, font and the chunky "3D" boxes (flat face + thick darker bottom edge + drop shadow)
 ## shared by every menu screen. Change the look of the whole menu here.
 ## The one game font is Lalezar; it is also the project default font (project.godot, gui/theme/custom_font).
+## Text style (dark outline that grows with the font size + soft shadow below): `style_text()`.
 
 const NAVY := Color("0b1238")
 const LAPIS := Color("1b2a72")
@@ -22,7 +23,11 @@ const CREAM := Color("fff4d6")
 const LOCKED := Color("56628c")
 const LOCKED_DARK := Color("2b3560")
 const FONT_PATH := "res://assets/ui/fonts/Lalezar-Regular.ttf"
-const OUTLINE_SIZE := 2    ## thickness of the dark outline around menu text (thinner = crisper)
+const OUTLINE_RATIO := 0.14    ## text outline thickness = font size * this (bigger text, thicker outline)
+const OUTLINE_MIN := 2         ## thinnest outline in pixels (thin outlines keep small text crisp)
+const OUTLINE_MAX := 6         ## thickest outline in pixels
+const SHADOW_DY := 2           ## text shadow offset downwards
+const SHADOW_COLOR := Color(0, 0, 0, 0.3)
 
 static var _font: Font
 static var _font_checked := false
@@ -36,6 +41,18 @@ static func font() -> Font:
 			_font = load(FONT_PATH)
 			_sharpen(_font)
 	return _font
+
+
+## Game text style for a Label: outline in `outline_color` (use a dark shade of the box behind the text),
+## thickness from the font size, and a soft shadow below. Does not touch the text colour.
+static func style_text(c: Control, size: int, outline_color := NAVY) -> void:
+	var o := clampi(roundi(size * OUTLINE_RATIO), OUTLINE_MIN, OUTLINE_MAX)
+	c.add_theme_color_override("font_outline_color", outline_color)
+	c.add_theme_constant_override("outline_size", o)
+	c.add_theme_color_override("font_shadow_color", SHADOW_COLOR)
+	c.add_theme_constant_override("shadow_offset_x", 0)
+	c.add_theme_constant_override("shadow_offset_y", SHADOW_DY)
+	c.add_theme_constant_override("shadow_outline_size", o)
 
 
 ## Full-screen menu background: lapis gradient, lighter at the top. Opaque and blocks clicks.

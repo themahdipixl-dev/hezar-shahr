@@ -19,8 +19,8 @@ func _hero(season: Dictionary) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	p.add_child(v)
-	v.add_child(UiWidgets.label(str(season.get("label", "")), 16))
-	v.add_child(UiWidgets.label(str(season.get("title", "")), 34))
+	v.add_child(UiWidgets.label(str(season.get("label", "")), 16, UiTheme.CREAM, HORIZONTAL_ALIGNMENT_CENTER, true, UiTheme.TURQ_DARK))
+	v.add_child(UiWidgets.label(str(season.get("title", "")), 34, UiTheme.CREAM, HORIZONTAL_ALIGNMENT_CENTER, true, UiTheme.TURQ_DARK))
 	v.add_child(UiWidgets.icon("home", 150))
 	var b := UiWidgets.button("بازی", "green", "", 30)
 	b.custom_minimum_size = Vector2(240, 0)
@@ -86,4 +86,4 @@ func _chests(list: Array) -> Control:
 		v.add_child(UiWidgets.icon(str(item.get("icon", "chest")), 52))
 		v.add_child(UiWidgets.label(str(item.get("text", "")), 12))
 		h.add_child(p)
-	return h
+	return p

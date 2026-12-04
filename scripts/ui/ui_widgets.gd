@@ -4,15 +4,16 @@ extends RefCounted
 ## the look itself comes from UiTheme and UiIcons.
 
 
-static func label(text: String, size := 18, color := UiTheme.CREAM, align := HORIZONTAL_ALIGNMENT_CENTER, outlined := true) -> Label:
+## `outlined` = game text style (outline + shadow, see UiTheme.style_text); `outline_color` = dark shade of the box behind the text.
+## The text colour is always `color`.
+static func label(text: String, size := 18, color := UiTheme.CREAM, align := HORIZONTAL_ALIGNMENT_CENTER, outlined := true, outline_color := UiTheme.NAVY) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = align
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	if outlined:
-		l.add_theme_color_override("font_outline_color", UiTheme.NAVY)
-		l.add_theme_constant_override("outline_size", UiTheme.OUTLINE_SIZE)
+		UiTheme.style_text(l, size, outline_color)
 	var f := UiTheme.font()
 	if f != null:
 		l.add_theme_font_override("font", f)
