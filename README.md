@@ -30,7 +30,7 @@ The main scene is `scenes/main.tscn`, which runs `scripts/game.gd`.
 - `data/levels/`: one JSON per chapter (city): layouts (path shapes), levels and the difficulty curve
 - `tools/path_editor.tscn`: dev tool to draw hand-made paths on the art (run with F6)
 - `assets/fields/`: level background images (`Tehran_field.webp`)
-- `assets/ui/fonts/`: the game font, Yekan Bakh (Bold is the one in use, set as the project default font)
+- `assets/ui/fonts/`: the game font, Lalezar (`Lalezar-Regular.ttf`, set as the project default font)
 
 Art is being added step by step; the remaining code-drawn shapes (balls, lane, shooter, HUD) are placeholders that will be replaced by real art.
 
