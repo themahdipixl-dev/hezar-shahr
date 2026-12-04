@@ -18,7 +18,7 @@ const TABS := [
 	{"id": "clan", "label": "کلن", "icon": "clan"},
 ]
 
-const BAR_H := 80.0        ## height of the tab row (design units)
+const BAR_H := 68.0        ## height of the tab row (design units)
 const LIFT := 12.0         ## how far the active pill rises above the row
 const GAP := 6.0           ## space between tabs
 const W_ON := 1.7          ## width weight of the active tab
