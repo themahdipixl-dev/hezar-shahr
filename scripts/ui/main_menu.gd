@@ -5,8 +5,8 @@ extends CanvasLayer
 ## Add a screen: make scripts/ui/screens/<x>_screen.gd, add it to NavBar.TABS and to _make().
 ##
 ## Size space: every size in scripts/ui/ (fonts, icons, paddings) is written for a phone about
-## DESIGN_W (430) units wide, like the HTML prototype. The game viewport is 720 wide, so the menu
-## content lives in `_root`, which _fit() scales up (about 1.67x) and resizes to match the screen.
+## DESIGN_W (540) units wide. The game viewport is 720 wide, so the menu content lives in
+## `_root`, which _fit() scales up (about 1.33x) and resizes to match the screen.
 ## To make the whole menu bigger / smaller change DESIGN_W (smaller = bigger UI), not the screens.
 ##
 ## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + scrolling screen), NavBar ].
@@ -14,8 +14,8 @@ extends CanvasLayer
 
 signal play_pressed
 
-const DESIGN_W := 430.0
-const DESIGN_H := 760.0
+const DESIGN_W := 540.0
+const DESIGN_H := 900.0
 const MAX_SCALE := 3.0
 const IDS := ["shop", "cards", "home", "leaders", "clan"]
 const FADE := 0.22
