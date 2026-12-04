@@ -81,7 +81,7 @@ Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized SVG
 A second, pixel-exact Godot port of the same HTML prototype (gradient boxes, 430px design width scaled to the screen), kept apart from the
 game menu. Classes are prefixed `Hz`, so they do not clash with `UiTheme` / `NavBar`. Nothing in the game uses it yet; preview it with
 `scenes/ui_proto.tscn` (F6). To use it in the game, add `HzMenu.new()` to a scene and connect its `play_pressed` signal.
-Icons are SVG text inside `hz_icons.gd` (no files needed); the font is Yekan Bakh Bold from `assets/ui/fonts/` (falls back to the default font if missing).
+Icons are SVG text inside `hz_icons.gd` (no files needed); the font is Lalezar from `assets/ui/fonts/` (falls back to the default font if missing).
 
 ## Art
 Art is being made and will progressively replace the code-drawn placeholders.
@@ -95,7 +95,7 @@ Art is being made and will progressively replace the code-drawn placeholders.
     first point (against the path direction), so balls come out from under it. Optional.
 - Menu icons: `assets/ui/icons/*.svg` (see above). Safe to open, but only when changing an icon.
 - Placeholder visuals to swap for art: `ball_style.gd` (balls), `board_renderer.gd` (lane, shooter, effects), `hud.gd` (buttons/overlay).
-- Font: Yekan Bakh Bold, `assets/ui/fonts/YekanBakh-Bold [@ClubEdits].ttf`. It is the project default font (`project.godot`, `gui/theme/custom_font`), so `hud.gd` and every Label/Button get it; `ui_theme.gd` and `hz_theme.gd` also load it by path. The other weights in that folder are not used.
+- Font: Lalezar (one weight), `assets/ui/fonts/Lalezar-Regular.ttf`. It is the project default font (`project.godot`, `gui/theme/custom_font`), so `hud.gd` and every Label/Button get it; `ui_theme.gd` and `hz_theme.gd` also load it by path.
 
 ## Conventions
 - GDScript, tabs for indentation, static typing where practical. JSON files also use tabs.
