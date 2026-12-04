@@ -18,20 +18,20 @@ const TABS := [
 	{"id": "clan", "label": "کلن", "icon": "clan"},
 ]
 
-const BAR_H := 68.0        ## height of the tab row (design units)
-const LIFT := 12.0         ## how far the active pill rises above the row
+const BAR_H := 84.0        ## height of the tab row (design units)
+const LIFT := 16.0         ## how far the active pill rises above the row
 const GAP := 6.0           ## space between tabs
 const W_ON := 2.3          ## width weight of the active tab
 const W_OFF := 1.0         ## width weight of an inactive tab
-const ICON_OFF := 32.0
-const ICON_ON := 48.0
+const ICON_OFF := 38.0
+const ICON_ON := 58.0
 const ICON_DIM := 0.85     ## opacity of an inactive icon
-const FONT_SIZE := 13
-const LABEL_H := 20.0
+const FONT_SIZE := 15
+const LABEL_H := 22.0
 const PILL_INSET := 2.0    ## pill is this much narrower than its tab on each side
-const PILL_RADIUS := 20    ## top corner radius of the pill
+const PILL_RADIUS := 22    ## top corner radius of the pill
 const SEP_W := 2.0         ## separator line width
-const SEP_INSET := 14.0    ## separator is this much shorter than the row at top and bottom
+const SEP_INSET := 18.0    ## separator is this much shorter than the row at top and bottom
 const SEP_COLOR := Color(1, 1, 1, 0.09)
 const PRESS_SCALE := 0.9
 const BAR_COLOR := Color("070d2e")
