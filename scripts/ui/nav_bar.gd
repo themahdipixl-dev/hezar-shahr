@@ -154,8 +154,7 @@ func _make_tab(t: Dictionary) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", FONT_SIZE)
 	label.add_theme_color_override("font_color", Color.WHITE)
-	label.add_theme_color_override("font_outline_color", UiTheme.TURQ_DARK)
-	label.add_theme_constant_override("outline_size", UiTheme.OUTLINE_SIZE)
+	UiTheme.style_text(label, FONT_SIZE, UiTheme.TURQ_DARK)
 	var f := UiTheme.font()
 	if f != null:
 		label.add_theme_font_override("font", f)

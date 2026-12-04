@@ -86,4 +86,4 @@ func _chests(list: Array) -> Control:
 		v.add_child(UiWidgets.icon(str(item.get("icon", "chest")), 52))
 		v.add_child(UiWidgets.label(str(item.get("text", "")), 12))
 		h.add_child(p)
-	return p
+	return h
