@@ -10,29 +10,25 @@ const PAGE := Color("0a0f2e")
 const GOLD := Color("f5b82e")
 const GOLD_D := Color("a8620f")
 const CREAM := Color("fff4d6")
-const FONT_PATH := "res://assets/fonts/Vazirmatn.ttf"
-const W_BODY := 500          ## the page asks for 400; the loaded Google font has 500/800/900
+const FONT_PATH := "res://assets/ui/fonts/YekanBakh-Bold [@ClubEdits].ttf"
+const W_BODY := 500          ## weight ids the screens ask for; the one game font has a single weight (Bold), so all map to it
 const W_BOLD := 800
 const W_BLACK := 900
-const ASCENT := 1.0254       ## font ascent / font size (hhea 2100 over 2048)
-const LINE := 1.5625         ## Vazirmatn line height / font size (hhea 2100 + 1100 over 2048)
+const ASCENT := 1.0254       ## font ascent / font size (measured on the old Vazirmatn, re-measure for Yekan Bakh)
+const LINE := 1.5625         ## line height / font size (measured on the old Vazirmatn, re-measure for Yekan Bakh)
 
-static var _fonts := {}
+static var _font: Font
+static var _font_checked := false
 
 
-## Vazirmatn at a weight (variable font). Falls back to the default font if the file is missing.
-static func font(weight := W_BODY) -> Font:
-	if _fonts.has(weight):
-		return _fonts[weight]
-	var f: Font = ThemeDB.fallback_font
-	if ResourceLoader.exists(FONT_PATH):
-		var fv := FontVariation.new()
-		fv.base_font = load(FONT_PATH)
-		var tag := TextServerManager.get_primary_interface().name_to_tag("wght")
-		fv.variation_opentype = {tag: weight}
-		f = fv
-	_fonts[weight] = f
-	return f
+## Yekan Bakh Bold, the one game font. `_weight` is accepted so callers keep their weight ids. Falls back to the default font if the file is missing.
+static func font(_weight := W_BODY) -> Font:
+	if not _font_checked:
+		_font_checked = true
+		_font = ThemeDB.fallback_font
+		if ResourceLoader.exists(FONT_PATH):
+			_font = load(FONT_PATH)
+	return _font
 
 
 static func _two(top: String, bottom: String) -> Array:
