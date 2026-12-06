@@ -1,6 +1,6 @@
 class_name TopBar
 extends HBoxContainer
-## Strip at the top of the menu: level star (see LevelStar), coins, gems.
+## Strip at the top of the menu: three capsules, each an icon + a number: level (star, see LevelStar), coins, gems.
 ## Call set_values() to refresh the numbers.
 
 const GAP := 6
@@ -8,6 +8,7 @@ const PILL_ICON_PX := 30.0
 const PILL_FONT_SIZE := 15
 
 var _star: LevelStar
+var _level: Label
 var _coins: Label
 var _gems: Label
 
@@ -15,25 +16,27 @@ var _gems: Label
 func _init() -> void:
 	add_theme_constant_override("separation", GAP)
 	_star = LevelStar.new()
-	add_child(_star)
-	_coins = _pill("coin")
-	_gems = _pill("gem")
+	_level = _pill(_star)
+	_coins = _pill(UiWidgets.icon("coin", PILL_ICON_PX))
+	_gems = _pill(UiWidgets.icon("gem", PILL_ICON_PX))
 
 
 func set_values(level: int, coins: int, gems: int) -> void:
 	_star.set_level(level)
+	_level.text = UiTheme.fa(level)
 	_coins.text = UiTheme.fa(coins)
 	_gems.text = UiTheme.fa(gems)
 
 
-func _pill(icon_name: String) -> Label:
+## One capsule: `icon` then a number label. Returns the label.
+func _pill(icon: Control) -> Label:
 	var p := UiWidgets.panel(UiTheme.pill())
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
 	p.add_child(h)
-	h.add_child(UiWidgets.icon(icon_name, PILL_ICON_PX))
+	h.add_child(icon)
 	var l := UiWidgets.label("", PILL_FONT_SIZE)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(l)
