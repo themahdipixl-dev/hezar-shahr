@@ -33,9 +33,9 @@ const SHADOW_COLOR := Color(0, 0, 0, 0.3)
 const ICON_SHADOW_DY := 2.0        ## icon shadow offset downwards (design units)
 const ICON_SHADOW_ALPHA := 0.35    ## icon shadow darkness
 const ICON_SHADOW_SPREAD := 0.03   ## icon shadow blur radius as a fraction of the icon size
-const PILL_PAD_X := 9.0        ## space between the capsule's rounded end and its content
-const PILL_PAD_TOP := 6.0
-const PILL_PAD_BOTTOM := 8.0   ## bigger than the top: the capsule's dark bottom edge takes 3 units
+const PILL_PAD_X := 8.0        ## space between the capsule's rounded end and its content
+const PILL_PAD_TOP := 2.0
+const PILL_PAD_BOTTOM := 5.0   ## bigger than the top: the capsule's dark bottom edge takes 3 units
 const SHADOW_SHADER := """
 shader_type canvas_item;
 uniform float spread = 0.03;
@@ -155,7 +155,7 @@ static func slot() -> StyleBoxFlat:
 static func pill() -> StyleBox:
 	var s := PillStyle.new()
 	if not s.has_art():
-		return box(NAVY, Color("1a2562"), 17, 2, 6)
+		return box(NAVY, Color("1a2562"), 13, 2, 2)
 	s.content_margin_left = PILL_PAD_X
 	s.content_margin_right = PILL_PAD_X
 	s.content_margin_top = PILL_PAD_TOP
