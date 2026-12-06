@@ -1,12 +1,12 @@
 class_name PillStyle
 extends StyleBox
-## Capsule background of the top bar: the SVG `pill_bg.svg` (stylized 3D: bevelled rim, glossy top, thick dark bottom edge, same look as `nav_bg.svg`), a rectangle with barely rounded corners.
+## Capsule background of the top bar: the SVG `pill_bg.svg` (stylized 3D: bevelled rim, glossy top, thick dark bottom edge, same look as `nav_bg.svg`), a rectangle with rounded corners (radius 9).
 ## Drawn in three slices: both ends (with the corners) keep their size, only the middle stretches in width (the height is always stretched to the box).
 ## Only draws a background: no content margins (UiTheme.pill() sets them), no text, no icons.
 
 const ART := "pill_bg"      ## assets/ui/icons/pill_bg.svg
 const PX_PER_UNIT := 2.0   ## the SVG is drawn at 2 texture pixels per design unit (it is 128 px wide for crispness)
-const CAP_UNITS := 6.0     ## width of each end with the corner (design units), never stretched; must cover the whole corner (corner radius 2 in the SVG)
+const CAP_UNITS := 10.0    ## width of each end with the corner (design units), never stretched; must cover the whole corner (corner radius 9 in the SVG)
 
 var _tex: Texture2D
 
