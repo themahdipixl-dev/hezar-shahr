@@ -3,7 +3,7 @@ extends HBoxContainer
 ## Strip at the top of the menu: four capsules, left to right: level (star, see LevelStar), hearts (see HeartPill), coins, gems.
 ## Each capsule is a PillBox: the icon sits on its left end, bigger than the capsule, and sticks out of its top, bottom and left edges.
 ## Every capsule icon has the same slot size, ICON_PX (the coin is drawn a little smaller, COIN_SCALE). Call set_values() / set_hearts() to refresh the numbers.
-## Capsule widths: the free width is shared by the *_RATIO consts (level and hearts equal and smallest, coins and gems bigger).
+## Capsule widths: the free width is shared by the *_RATIO consts (level and hearts equal and smallest, then gems, coins biggest).
 
 const GAP := 12              ## space between capsules; bigger than PillBox.ICON_OUT_X so an icon never touches the capsule before it
 const ICON_PX := 36.0        ## size of all four capsule icons (design units)
@@ -11,8 +11,8 @@ const COIN_SCALE := 0.92     ## the coin icon is this fraction of ICON_PX (1.0 =
 const PILL_FONT_SIZE := 14
 const LEVEL_RATIO := 0.85    ## width share of the level capsule (1.0 = an equal share)
 const HEARTS_RATIO := 0.85   ## width share of the hearts capsule; keep equal to LEVEL_RATIO
-const COINS_RATIO := 1.2     ## width share of the coins capsule
-const GEMS_RATIO := 1.2      ## width share of the gems capsule
+const COINS_RATIO := 1.3     ## width share of the coins capsule (the biggest)
+const GEMS_RATIO := 1.1      ## width share of the gems capsule
 
 var _star: LevelStar
 var _hearts: HeartPill
