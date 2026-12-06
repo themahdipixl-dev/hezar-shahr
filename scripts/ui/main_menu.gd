@@ -9,7 +9,9 @@ extends CanvasLayer
 ## content lives in `_root`, which _fit() scales up (about 1.67x) and resizes to match the screen.
 ## To make the whole menu bigger / smaller change DESIGN_W (smaller = bigger UI), not the screens.
 ##
-## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + battle pass banner + scrolling screen), NavBar ].
+## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + banner row + scrolling screen), NavBar ].
+## The banner row is an HBox: `heart_slot` (empty, left, ~21% of the width, reserved for the heart) and the
+## BattlePassBanner (right, ~79%).
 ## The NavBar is outside the margin, so it spans the full screen width and touches the bottom edge.
 
 signal play_pressed
@@ -19,9 +21,13 @@ const DESIGN_H := 760.0
 const MAX_SCALE := 3.0
 const IDS := ["shop", "cards", "home", "leaders", "clan"]
 const FADE := 0.22
+const BANNER_RATIO := 0.79
+const HEART_SLOT_RATIO := 0.21
+const BANNER_GAP := 8
 
 var top := TopBar.new()
 var pass_banner := BattlePassBanner.new()
+var heart_slot := Control.new()
 var nav := NavBar.new()
 
 var _root: Control
@@ -50,7 +56,7 @@ func build(parent: Node) -> void:
 	col.add_theme_constant_override("separation", 8)
 	_margin.add_child(col)
 	col.add_child(top)
-	col.add_child(pass_banner)
+	col.add_child(_make_banner_row())
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -79,6 +85,20 @@ func open(id := "home") -> void:
 
 func close() -> void:
 	visible = false
+
+
+## Row under the top bar: empty heart slot on the left, the golden ticket on the right.
+func _make_banner_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", BANNER_GAP)
+	heart_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heart_slot.size_flags_stretch_ratio = HEART_SLOT_RATIO
+	row.add_child(heart_slot)
+	pass_banner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pass_banner.size_flags_stretch_ratio = BANNER_RATIO
+	pass_banner.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(pass_banner)
+	return row
 
 
 func _fill_top_bar() -> void:

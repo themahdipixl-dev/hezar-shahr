@@ -3,16 +3,17 @@ extends VBoxContainer
 ## "بلیت طلایی" (battle pass) banner under the top bar, drawn from one painted image
 ## (`assets/ui/banners/golden_ticket_frame.webp`): a gold ticket with an octagon on the left, a title plate,
 ## a slim progress slot (a transparent hole in the image) and a purple ribbon with a star on the right.
-## Layers, bottom to top: the progress bar (shows through the hole), the frame image, the octagon icon, the texts.
+## Layers, bottom to top: the track rectangle (drawn in code), the progress bar, the frame image (its hole shows the bar),
+## the octagon icon, the texts.
 ## Only shows data (`battle_pass` in data/menu_demo.json, passed to set_data()); no buying, rewards or timers.
 ## Where each part sits on the image is given as fractions (x, y, w, h) of the image in the consts below.
 ## The banner keeps the image's aspect ratio: its height follows its width.
 
 const FRAME_ART := "res://assets/ui/banners/golden_ticket_frame.webp"
-const FALLBACK_RATIO := 1024.0 / 386.0
-const TITLE_RECT := Rect2(0.3818, 0.171, 0.378, 0.329)
-const BAR_RECT := Rect2(0.29, 0.6813, 0.5049, 0.1244)
-const ICON_RECT := Rect2(0.1, 0.22, 0.18, 0.5)
+const FALLBACK_RATIO := 1600.0 / 374.0
+const TITLE_RECT := Rect2(0.3297, 0.1820, 0.3613, 0.3573)
+const BAR_RECT := Rect2(0.1723, 0.7329, 0.6898, 0.1369)
+const ICON_RECT := Rect2(0.0672, 0.2320, 0.1172, 0.5008)
 const DIAMOND_ICON := "crown"
 const TRACK_COLOR := Color("4a2f1c")
 const FILL_COLOR := Color("ffe27a")
@@ -38,6 +39,7 @@ func _init() -> void:
 	_stage = Control.new()
 	_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(_stage)
+	_stage.add_child(_make_track())
 	_bar = _make_bar()
 	_stage.add_child(_bar)
 	_stage.add_child(_make_frame(art))
@@ -66,10 +68,19 @@ func _fit() -> void:
 		_stage.custom_minimum_size = Vector2(0.0, size.x / _ratio)
 
 
+## A plain rectangle behind the progress bar, so the slot is never see-through.
+func _make_track() -> ColorRect:
+	var r := ColorRect.new()
+	r.color = TRACK_COLOR
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(r, BAR_RECT)
+	return r
+
+
 func _make_bar() -> ProgressBar:
 	var b := UiWidgets.progress(0.0)
 	b.custom_minimum_size = Vector2.ZERO
-	b.add_theme_stylebox_override("background", UiTheme.flat(TRACK_COLOR, 0))
+	b.add_theme_stylebox_override("background", UiTheme.flat(Color(0.0, 0.0, 0.0, 0.0), 0))
 	b.add_theme_stylebox_override("fill", UiTheme.flat(FILL_COLOR, 0))
 	_place(b, BAR_RECT)
 	return b
