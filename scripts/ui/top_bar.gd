@@ -3,11 +3,16 @@ extends HBoxContainer
 ## Strip at the top of the menu: four capsules, left to right: level (star, see LevelStar), hearts (see HeartPill), coins, gems.
 ## Each capsule is a PillBox: the icon sits on its left end, bigger than the capsule, and sticks out of its top, bottom and left edges.
 ## Every capsule icon has the same slot size, ICON_PX (the coin is drawn a little smaller, COIN_SCALE). Call set_values() / set_hearts() to refresh the numbers.
+## Capsule widths: the free width is shared by the *_RATIO consts (level and hearts equal and smaller, coins bigger).
 
 const GAP := 12              ## space between capsules; bigger than PillBox.ICON_OUT_X so an icon never touches the capsule before it
 const ICON_PX := 36.0        ## size of all four capsule icons (design units)
 const COIN_SCALE := 0.92     ## the coin icon is this fraction of ICON_PX (1.0 = same as the others)
 const PILL_FONT_SIZE := 14
+const LEVEL_RATIO := 0.85    ## width share of the level capsule (1.0 = an equal share)
+const HEARTS_RATIO := 0.85   ## width share of the hearts capsule; keep equal to LEVEL_RATIO
+const COINS_RATIO := 1.4     ## width share of the coins capsule
+const GEMS_RATIO := 1.0      ## width share of the gems capsule
 
 var _star: LevelStar
 var _hearts: HeartPill
@@ -19,11 +24,12 @@ var _gems: Label
 func _init() -> void:
 	add_theme_constant_override("separation", GAP)
 	_star = LevelStar.new(ICON_PX)
-	_level = _pill(_star)
+	_level = _pill(_star, LEVEL_RATIO)
 	_hearts = HeartPill.new(ICON_PX)
+	_hearts.size_flags_stretch_ratio = HEARTS_RATIO
 	add_child(_hearts)
-	_coins = _pill(UiWidgets.icon("coin", ICON_PX * COIN_SCALE))
-	_gems = _pill(UiWidgets.icon("gem", ICON_PX))
+	_coins = _pill(UiWidgets.icon("coin", ICON_PX * COIN_SCALE), COINS_RATIO)
+	_gems = _pill(UiWidgets.icon("gem", ICON_PX), GEMS_RATIO)
 
 
 func set_values(level: int, coins: int, gems: int) -> void:
@@ -37,10 +43,11 @@ func set_hearts(count: int, max_count: int, regen_sec: float, next_in_sec: float
 	_hearts.set_hearts(count, max_count, regen_sec, next_in_sec)
 
 
-## One capsule: `icon` on its left end (centred in an ICON_PX slot), a number label in the middle. Returns the label.
-func _pill(icon: Control) -> Label:
+## One capsule: `icon` on its left end (centred in an ICON_PX slot), a number label in the middle, `ratio` = its width share. Returns the label.
+func _pill(icon: Control, ratio: float) -> Label:
 	var l := UiWidgets.label("", PILL_FONT_SIZE)
 	var p := PillBox.new()
+	p.size_flags_stretch_ratio = ratio
 	p.setup(icon, l, ICON_PX)
 	add_child(p)
 	return l
