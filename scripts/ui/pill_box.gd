@@ -3,7 +3,7 @@ extends Control
 ## One top-bar capsule (a rectangle with rounded corners): the SVG background (UiTheme.pill()), a text in the middle and an icon on the left end.
 ## The icon is bigger than the capsule, so it sticks out of the capsule's top, bottom and left edges.
 ## Optional plus button (add_plus()): pinned to the capsule's own right edge and to the vertical centre of the capsule's face (anchors), so it does not depend on the text, the icon or any other child.
-## Only layout: it knows no numbers or game data. Fill it with setup(icon, label).
+## Only layout: it knows no numbers or game data. Fill it with setup(icon, content).
 
 const PILL_H := 30.0       ## capsule height (design units); matches the 64x30 viewBox of pill_bg.svg
 const FACE_H := 28.0       ## height of the capsule's face in pill_bg.svg (the soft shadow under it takes the other 2 units)
@@ -24,10 +24,10 @@ func _init() -> void:
 
 
 ## `icon`: any square Control whose custom_minimum_size is its size (drawn over the capsule's left end).
-## `label`: the text in the middle of the capsule.
+## `content`: what fills the middle of the capsule. A Label is centred vertically; any other Control (e.g. a holder whose size must not change the capsule) is used as it is.
 ## `slot_px`: size of the space reserved for the icon (default: the icon's own size). A smaller icon is centred in it,
 ## so one icon can be made smaller without moving the text or the other icons.
-func setup(icon: Control, label: Label, slot_px := 0.0) -> void:
+func setup(icon: Control, content: Control, slot_px := 0.0) -> void:
 	_build()
 	var px := icon.custom_minimum_size.x
 	var slot := maxf(slot_px, px)
@@ -35,10 +35,11 @@ func setup(icon: Control, label: Label, slot_px := 0.0) -> void:
 	style.content_margin_left = maxf(slot - ICON_OUT_X + TEXT_GAP, UiTheme.PILL_PAD_X)
 	_body.add_theme_stylebox_override("panel", style)
 	_apply_right_margin()
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_body.add_child(label)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if content is Label:
+		(content as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_body.add_child(content)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.position = Vector2(-ICON_OUT_X + (slot - px) * 0.5, (PILL_H - px) * 0.5)
 	icon.size = Vector2(px, px)

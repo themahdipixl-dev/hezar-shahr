@@ -2,6 +2,7 @@ class_name HeartPill
 extends PillBox
 ## Hearts capsule of the top bar: the heart icon (with the number of hearts left drawn on it) sits on the capsule's left end,
 ## the time until the next heart is the text in the middle of the capsule (hidden while the hearts are full).
+## The timer text sits in a plain Control holder, so its size and visibility never change the capsule's size or the position of anything else in it (plus button, icon, neighbours).
 ## Counts down and adds a heart by itself. Display only: it does not spend hearts on a lost level and saves nothing.
 ## The icon size comes from the caller (TopBar.ICON_PX). Capsule layout and look: PillBox, UiTheme.pill().
 
@@ -29,7 +30,14 @@ func _init(icon_px: float) -> void:
 	_count_label.offset_bottom = COUNT_DY
 	heart.add_child(_count_label)
 	_timer_label = UiWidgets.label("", TIMER_FONT_SIZE, UiTheme.CREAM)
-	setup(heart, _timer_label)
+	_timer_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_timer_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_timer_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.clip_contents = true
+	holder.add_child(_timer_label)
+	setup(heart, holder)
 	set_process(false)
 
 
