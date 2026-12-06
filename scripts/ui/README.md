@@ -8,9 +8,10 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 |------|------|
 | Colours, font, gradient backdrop, chunky box / button styles, `fa()` digits | `ui_theme.gd` |
 | Small builders: label, icon, button, tile, row, progress | `ui_widgets.gd` |
-| Load an icon by name: `tex()` = `assets/ui/icons/<name>.svg`, `png()` = painted `assets/ui/icons/<Name>.png` | `ui_icons.gd` |
-| Demo content (names, prices, trophies...) | `data/menu_demo.json` via `menu_data.gd` |
-| Top strip: level, trophies, coins, gems | `top_bar.gd` |
+| Load an icon by name: `tex()` = `assets/ui/icons/<n>.svg` (names in `ALIASES` = coin gem star load the PNG instead), `png()` = painted `assets/ui/icons/<n>.png` | `ui_icons.gd` |
+| Demo content (names, prices, coins...) | `data/menu_demo.json` via `menu_data.gd` |
+| Top strip: level star, coins, gems | `top_bar.gd` |
+| Level star in the top strip: number on a 5-point star, one point lights per level (`POINTS`, `SIZE_PX`, `STAR_CENTER`, `NUMBER_SIZE`, `NUMBER_OUTLINE`), `set_level()` | `level_star.gd` |
 | Bottom nav bar: full-width, "expanding pill" style (only the active tab is wide, lifted and shows its label; others are narrow icons with thin separators). Background = `nav_bg.svg` (top lip keeps its size, the rest stretches: `BG_ART`, `BG_PX_PER_UNIT`, `BG_TOP_UNITS`). The pill is the painted image `Nav_pill.png`, scaled by the tab width (only its middle band stretches in height) and reaching the screen's bottom edge. Tab order, labels, PNG icon names, per-icon `scale`: `TABS`; pill image: `PILL_ART`, `PILL_SLICE_TOP`, `PILL_SLICE_BOTTOM`; sizes, weights, colours, times: consts at the top (`PAD_X`, `PAD_TOP`, `BAR_H`, `LIFT`, `GAP`, `W_ON`, `W_OFF`, `ICON_OFF`, `ICON_ON`, `ICON_DIM`, `FONT_SIZE`, `LABEL_H`, `PILL_INSET`, `SEP_W`, `SEP_INSET`, `SEP_COLOR`, `PRESS_SCALE`, `BAR_COLOR`, `ANIM`) | `nav_bar.gd` |
 | Assembles top bar + screens + nav bar, tab fade (`FADE`), scaling to the screen, phone safe-area inset, `open()` / `close()`, `play_pressed` | `main_menu.gd` |
 | Home tab (hero + Play, level path, chest slots) | `screens/home_screen.gd` |
@@ -18,10 +19,11 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 | Cards tab | `screens/cards_screen.gd` |
 | Leaderboard tab | `screens/leaders_screen.gd` |
 | Clan tab | `screens/clan_screen.gd` |
-| Icon art (15 SVGs + `nav_bg.svg` + nav PNGs: Chest Cards Home Leaderboard Clan Nav_pill) | `assets/ui/icons/` |
+| Icon art (12 SVGs + `nav_bg.svg` + PNGs: Chest Cards Home Leaderboard Clan Nav_pill Coin Almas On_star Off_star) | `assets/ui/icons/` |
 
 Tabs, left to right: shop (Chest.png), cards (Cards.png), home (Home.png), leaders (Leaderboard.png), clan (Clan.png). Default tab: home.
-SVG icon names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock (+ `nav_bg`, the nav bar background).
+SVG icon names: cup shop cards home crown clan chest bomb wild slow back lock (+ `nav_bg`, the nav bar background).
+PNG icon art: Coin (alias `coin`), Almas (alias `gem`), On_star (alias `star`), Off_star (used only by `level_star.gd`).
 
 ## Layout (`main_menu.gd`)
 `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + scrolling screen), `NavBar` ].
@@ -31,7 +33,7 @@ The nav bar is outside `_margin`, so it spans the full screen width and touches 
 ## Which JSON key feeds which screen (`data/menu_demo.json`)
 | Key | Used by |
 |-----|---------|
-| `player` (level, trophies, coins, gems) | `main_menu.gd` -> `top_bar.gd` |
+| `player` (level, coins, gems) | `main_menu.gd` -> `top_bar.gd` |
 | `season`, `progress`, `chests` (`locked: true` = dimmed) | `home_screen.gd` |
 | `shop`, `offer` (`currency`: gem / toman) | `shop_screen.gd` |
 | `cards` (`progress` 0..1, or `locked: true`) | `cards_screen.gd` |
@@ -46,15 +48,17 @@ The menu is a CanvasLayer (layer 100) with an opaque gradient background, so it 
 
 ## Adding things
 - New screen: `screens/<x>_screen.gd` (`class_name XScreen extends VBoxContainer`, build in `_init`), add its id to `NavBar.TABS` and `MainMenu.IDS`, add a case in `MainMenu._make()`.
-- New icon: add `assets/ui/icons/<name>.svg` (viewBox 0 0 64 64, 160x160), use its name anywhere.
-- New nav icon: add `assets/ui/icons/<Name>.png` (transparent) and put `<Name>` in `NavBar.TABS` (`icon`).
+- New icon: add `assets/ui/icons/<n>.svg` (viewBox 0 0 64 64, 160x160), use its name anywhere.
+- New painted icon: add `assets/ui/icons/<Name>.png` (transparent), load it with `UiIcons.png("<Name>")`; to use it through the short name everywhere (`UiWidgets.icon`, JSON `icon` keys), add it to `UiIcons.ALIASES`.
+- New nav icon: add `assets/ui/icons/<n>.png` (transparent) and put `<n>` in `NavBar.TABS` (`icon`).
 - New look for all buttons / cards / background: only `ui_theme.gd`.
 - Nav bar look or animation speed: only the consts at the top of `nav_bar.gd`; nav bar background art: `assets/ui/icons/nav_bg.svg` (keep the top 18 viewBox units = the lip, the SVG is 256x192 px for a 128x96 viewBox).
+- Level star: if the number or the lit points look off-centre, change `STAR_CENTER` in `level_star.gd`. The 5-level reward itself is not wired yet (the star only shows `(level - 1) % 5` lit points).
 - Real player data: replace `MenuData.get_data()`; screens do not parse anything themselves.
 - Make a button do something: connect it where it is built (e.g. the price button in `shop_screen.gd`); no button except Play and the tabs is wired yet.
 
 ## Notes
 - Written without running Godot: open the project once in the editor so the new `class_name`s and SVG/PNG imports are registered, then check the Output panel.
 - SVG icons are plain SVG (gradients + highlights + a darker offset layer for the 3D look), imported by Godot as textures.
-- The nav PNGs are large and drawn small: in the Import dock turn **Mipmaps > Generate** on for them (the nav uses `LINEAR_WITH_MIPMAPS`), otherwise they look jagged.
+- The painted PNGs (nav icons, Coin, Almas, On_star, Off_star) are large and drawn small: in the Import dock turn **Mipmaps > Generate** on for them (they are drawn with `LINEAR_WITH_MIPMAPS`), otherwise they look jagged. `On_star.png` and `Off_star.png` must have the same size and the star in the same place.
 - Boxes use `StyleBoxFlat` (flat colour, thick bottom edge, shadow); only the full-screen backdrop is a gradient. Not ported from the prototype: the faint diamond pattern on the background.

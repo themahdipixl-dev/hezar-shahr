@@ -34,7 +34,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 
 Abilities: `bomb | wild | slow | rewind`. Ball colour ids: `0..5` palette, `-1` wild, `-2` bomb.
 Open only the file for the task; most are 1-6KB. `board.gd` has no drawing/UI, `board_renderer.gd` and `hud.gd` have no rules.
-Menu quick map (details in `scripts/ui/README.md`): look/colours -> `ui_theme.gd`; one tab -> `scripts/ui/screens/<tab>_screen.gd`; tab order/icons -> `nav_bar.gd`.
+Menu quick map (details in `scripts/ui/README.md`): look/colours -> `ui_theme.gd`; top strip (coins, gems) -> `top_bar.gd`; level star (5 points = 5 levels) -> `level_star.gd`; one tab -> `scripts/ui/screens/<tab>_screen.gd`; tab order/icons -> `nav_bar.gd`.
 
 ## Level data (chapter -> layout -> level)
 One JSON per chapter (city): `data/levels/tehran.json`.
@@ -70,12 +70,14 @@ The first path point must be outside the screen edge and the last one is the hol
 Set `field_path`-style images with the `Field` rows. Nothing is written until Save.
 
 ## Main menu (summary; full map in `scripts/ui/README.md`)
-Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized SVG icons, ported from the HTML prototype
+Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized icons (SVG and painted PNG), ported from the HTML prototype
 (`هزار_شهر___پروتوتایپ_UI.html`). Tabs, left to right: shop, cards, home (default), leaderboard, clan.
 - Built entirely in code (no scenes). `game.gd` calls `menu.build(self)` once and `menu.open("home")`; Play emits `play_pressed`.
 - All content comes from `data/menu_demo.json` through `MenuData.get_data()` (demo values; swap this one function for real player data).
-- Icons: `assets/ui/icons/<name>.svg` (15 small text SVGs, 64x64 viewBox). Names: coin gem star cup shop cards home crown clan chest bomb wild slow back lock.
-- Not wired yet: shop / clan / card buttons do nothing, chests do not open, trophies/coins/gems are demo numbers, no progress saving.
+- Top strip: level star (5-point star, one point lights per level, so 5 levels = one reward), coins, gems. Star art: `On_star.png` / `Off_star.png`.
+- Icons: `assets/ui/icons/<n>.svg` (12 small text SVGs, 64x64 viewBox). Names: cup shop cards home crown clan chest bomb wild slow back lock.
+  Painted PNGs: `Coin.png`, `Almas.png`, `On_star.png`, `Off_star.png` plus the nav icons. The short names `coin`, `gem`, `star` still work everywhere (`UiIcons.ALIASES` points them at the PNGs).
+- Not wired yet: shop / clan / card buttons do nothing, chests do not open, the 5-level star reward is only drawn (nothing is given), coins/gems are demo numbers, no progress saving.
 
 ## UI prototype (summary; full map in `scripts/ui_proto/README.md`)
 A second, pixel-exact Godot port of the same HTML prototype (gradient boxes, 430px design width scaled to the screen), kept apart from the
@@ -93,7 +95,7 @@ Art is being made and will progressively replace the code-drawn placeholders.
     If it is missing the old white circle is drawn instead.
   - `assets/tracks/manhole_lid.png`: loose lid, drawn 76 units wide ON TOP of the balls at the start only, `LID_BACK` units behind the
     first point (against the path direction), so balls come out from under it. Optional.
-- Menu icons: `assets/ui/icons/*.svg` (see above). Safe to open, but only when changing an icon.
+- Menu icons: `assets/ui/icons/*.svg` and painted `*.png` (see above). Safe to open, but only when changing an icon.
 - Placeholder visuals to swap for art: `ball_style.gd` (balls), `board_renderer.gd` (lane, shooter, effects), `hud.gd` (buttons/overlay).
 - Font: Lalezar (one weight), `assets/ui/fonts/Lalezar-Regular.ttf`. It is the project default font (`project.godot`, `gui/theme/custom_font`), so `hud.gd` and every Label/Button get it; `ui_theme.gd` and `hz_theme.gd` also load it by path.
 
@@ -102,12 +104,12 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - User-facing strings are Persian. Keep them as-is, do not translate or "fix" them. (The dev tools in `tools/` use English labels.)
 - Colors are hex strings: `Color("RRGGBB")` in code, `"RRGGBB"` in JSON.
 - Data (levels, cards, menu demo content) lives in `data/` and `cards.gd`, not in code files that run the game.
-- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; menu: MainMenu, TopBar, NavBar,
+- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; menu: MainMenu, TopBar, LevelStar, NavBar,
   HomeScreen, ShopScreen, CardsScreen, LeadersScreen, ClanScreen, UiTheme, UiWidgets, UiIcons, MenuData; UI prototype: HzMenu, HzTopBar, HzNav,
   HzScreens, HzTheme, HzBox, HzButton, HzWidgets, HzBackground, HzIcons; tools: LevelPanel, ChapterEdit, UiKit).
   Avoid circular dependencies between them: Board -> BallStyle/Track; BoardRenderer -> Board/Track/BallStyle/FieldBackground;
   LevelData -> BallStyle; ChapterEdit -> LevelData/FieldBackground; LevelPanel -> UiKit/ChapterEdit/LevelData/BallStyle;
-  MainMenu -> TopBar/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; screens read data only through MenuData;
+  MainMenu -> TopBar/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; TopBar -> LevelStar -> UiWidgets/UiIcons; screens read data only through MenuData;
   HzMenu -> HzTopBar/HzNav/HzScreens -> HzButton/HzWidgets -> HzTheme/HzBox/HzIcons (HzBackground is used by HzMenu only);
   game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/, nothing in scripts/ui/ depends on Board/Hud,
   nothing in scripts/ui_proto/ depends on anything outside it.
@@ -150,4 +152,4 @@ So every file and piece of code must be tidy and findable from the file map abov
 
 ## Roadmap
 More cards (Arash, Rostam, Simorgh), Season 2 Isfahan, progress saving, art pass (in progress),
-real player data + working buttons in the menu (shop, chests, clan).
+real player data + working buttons in the menu (shop, chests, clan), the reward every 5 levels (the star in the top strip already shows the count).
