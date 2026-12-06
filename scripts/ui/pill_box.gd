@@ -1,14 +1,21 @@
 class_name PillBox
 extends Control
-## One top-bar capsule (a rectangle with slightly rounded corners): the SVG background (UiTheme.pill()), a text in the middle and an icon on the left end.
+## One top-bar capsule (a rectangle with rounded corners): the SVG background (UiTheme.pill()), a text in the middle and an icon on the left end.
 ## The icon is bigger than the capsule, so it sticks out of the capsule's top, bottom and left edges.
+## Optional plus button (add_plus()): pinned to the capsule's own right edge and vertical centre (anchors), so it does not depend on the text, the icon or any other child.
 ## Only layout: it knows no numbers or game data. Fill it with setup(icon, label).
 
 const PILL_H := 30.0       ## capsule height (design units); matches the 64x30 viewBox of pill_bg.svg
 const ICON_OUT_X := 6.0    ## how far the icon sticks out past the capsule's left edge
 const TEXT_GAP := 4.0      ## space between the icon and the text area
+const PLUS_ART := "plus"   ## assets/ui/icons/plus.svg
+const PLUS_PX := 16.0      ## size of the plus button
+const PLUS_INSET := 4.0    ## space between the plus button and the capsule's right edge
+const PLUS_DY := -1.0      ## moves the plus up (negative) or down; the capsule's shadow takes the bottom 2 units, so -1 centres it on the face
+const PLUS_TEXT_GAP := 2.0 ## space between the text area and the plus button
 
 var _body: PanelContainer
+var _plus: TextureRect
 
 
 func _init() -> void:
@@ -26,6 +33,7 @@ func setup(icon: Control, label: Label, slot_px := 0.0) -> void:
 	var style := UiTheme.pill()
 	style.content_margin_left = maxf(slot - ICON_OUT_X + TEXT_GAP, UiTheme.PILL_PAD_X)
 	_body.add_theme_stylebox_override("panel", style)
+	_apply_right_margin()
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -34,6 +42,33 @@ func setup(icon: Control, label: Label, slot_px := 0.0) -> void:
 	icon.position = Vector2(-ICON_OUT_X + (slot - px) * 0.5, (PILL_H - px) * 0.5)
 	icon.size = Vector2(px, px)
 	add_child(icon)
+	if _plus != null:
+		move_child(_plus, -1)
+
+
+## Adds the plus button on the right end of the capsule and keeps the text clear of it. Safe to call before or after setup().
+func add_plus() -> void:
+	_build()
+	if _plus != null:
+		return
+	var t := UiIcons.tex(PLUS_ART)
+	if t == null:
+		return
+	_plus = TextureRect.new()
+	_plus.texture = t
+	_plus.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_plus.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plus.anchor_left = 1.0
+	_plus.anchor_right = 1.0
+	_plus.anchor_top = 0.5
+	_plus.anchor_bottom = 0.5
+	_plus.offset_left = -(PLUS_PX + PLUS_INSET)
+	_plus.offset_right = -PLUS_INSET
+	_plus.offset_top = -PLUS_PX * 0.5 + PLUS_DY
+	_plus.offset_bottom = PLUS_PX * 0.5 + PLUS_DY
+	add_child(_plus)
+	_apply_right_margin()
 
 
 ## Creates the capsule body once. Called from _init() and again from setup(), so a subclass can call setup() from its own _init() safely.
@@ -46,3 +81,13 @@ func _build() -> void:
 	_body = PanelContainer.new()
 	_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_body)
+
+
+## Right margin of the text area: the normal padding, or more when a plus button sits on the right end.
+func _apply_right_margin() -> void:
+	if not _body.has_theme_stylebox_override("panel"):
+		return
+	var reserve := UiTheme.PILL_PAD_X
+	if _plus != null:
+		reserve = maxf(reserve, PLUS_PX + PLUS_INSET + PLUS_TEXT_GAP)
+	_body.get_theme_stylebox("panel").content_margin_right = reserve
