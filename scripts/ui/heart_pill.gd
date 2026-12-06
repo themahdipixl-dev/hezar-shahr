@@ -1,12 +1,14 @@
 class_name HeartPill
 extends PanelContainer
-## Hearts capsule of the top bar: heart icon, the number of hearts left and, while below max, the time until the next heart.
+## Hearts capsule of the top bar: the heart icon with the number of hearts left on it and, while below max, the time until the next heart beside it.
 ## Counts down and adds a heart by itself. Display only: it does not spend hearts on a lost level and saves nothing.
-## The icon size comes from the caller (TopBar.ICON_PX).
+## The icon size comes from the caller (TopBar.ICON_PX). The capsule background comes from UiTheme.pill().
 
-const COUNT_FONT_SIZE := 15
-const TIMER_FONT_SIZE := 11
-const TIMER_LINE_GAP := -2    ## pulls the timer closer to the count
+const COUNT_FONT_SIZE := 14
+const COUNT_COLOR := Color.WHITE
+const COUNT_OUTLINE := Color("7a1020")   ## dark red outline of the number on the heart
+const COUNT_DY := -1.0                    ## moves the number up (negative) or down so it sits in the middle of the heart
+const TIMER_FONT_SIZE := 13
 const INNER_GAP := 4
 
 var _count := 0
@@ -22,18 +24,20 @@ func _init(icon_px: float) -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", INNER_GAP)
 	add_child(h)
-	h.add_child(UiWidgets.icon("heart", icon_px))
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", TIMER_LINE_GAP)
-	h.add_child(v)
-	_count_label = UiWidgets.label("", COUNT_FONT_SIZE)
-	v.add_child(_count_label)
+	var heart := UiWidgets.icon("heart", icon_px)
+	_count_label = UiWidgets.label("", COUNT_FONT_SIZE, COUNT_COLOR, HORIZONTAL_ALIGNMENT_CENTER, true, COUNT_OUTLINE)
+	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_count_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_count_label.offset_top = COUNT_DY
+	_count_label.offset_bottom = COUNT_DY
+	heart.add_child(_count_label)
+	h.add_child(heart)
 	_timer_label = UiWidgets.label("", TIMER_FONT_SIZE, UiTheme.CREAM)
-	v.add_child(_timer_label)
+	h.add_child(_timer_label)
 	set_process(false)
 
 
