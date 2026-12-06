@@ -6,7 +6,7 @@ extends PanelContainer
 ## The bar background is the SVG `nav_bg.svg` (stylized 3D): its top lip keeps its size, the rest is stretched.
 ## The pill is the painted image `Nav_pill.png`: scaled uniformly to the tab width (no distortion),
 ## only its flat middle band is stretched in height so it reaches the bottom edge of the screen.
-## Tab icons are painted PNGs from assets/ui/icons/ (`UiIcons.png`); `scale` in TABS shrinks one icon.
+## Tab icons are painted PNGs from assets/ui/icons/ (`UiIcons.png`) in the game icon style (`IconStyle.apply`); `scale` in TABS shrinks one icon.
 ## One tween value drives everything (tab widths, pill, icon size, label fade).
 ## Only the pill springs past its target; tab widths, icons and labels use the clamped value so neighbours do not jitter.
 ## Emits `selected(id)` when a tab is pressed; select(id) only highlights.
@@ -140,11 +140,7 @@ func _make_tab(t: Dictionary) -> void:
 
 	var icon := TextureRect.new()
 	icon.texture = UiIcons.png(t.icon)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiTheme.add_icon_shadow(icon)
+	IconStyle.apply(icon)
 	face.add_child(icon)
 
 	var label := Label.new()
