@@ -8,7 +8,7 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 |------|------|
 | Colours, font, gradient backdrop, chunky box / button styles, `pill()` (top bar capsule style and its content margins `PILL_PAD_*`), `fa()` digits | `ui_theme.gd` |
 | Capsule background drawn from `pill_bg.svg` (3 slices: rounded ends keep their size, middle stretches): `CAP_UNITS`, `PX_PER_UNIT` | `pill_style.gd` |
-| One top-bar capsule (layout): SVG background + text in the middle + icon on the left end that sticks out of the top, bottom and left edges: `PILL_H`, `ICON_OUT_X` (how far the icon sticks out on the left), `TEXT_GAP`; `setup(icon, label)` | `pill_box.gd` |
+| One top-bar capsule (layout): SVG background + text in the middle + icon on the left end that sticks out of the top, bottom and left edges: `PILL_H` (capsule height), `ICON_OUT_X` (how far the icon sticks out on the left), `TEXT_GAP`; `setup(icon, label)` | `pill_box.gd` |
 | Small builders: label, icon, button, tile, row, progress | `ui_widgets.gd` |
 | Load an icon by name: `tex()` = `assets/ui/icons/<n>.svg` (names in `ALIASES` = coin gem star heart load the PNG instead), `png()` = painted `assets/ui/icons/<n>.png` | `ui_icons.gd` |
 | Demo content (names, prices, coins, hearts...) | `data/menu_demo.json` via `menu_data.gd` |
@@ -56,7 +56,7 @@ The menu is a CanvasLayer (layer 100) with an opaque gradient background, so it 
 - New nav icon: add `assets/ui/icons/<n>.png` (transparent) and put `<n>` in `NavBar.TABS` (`icon`).
 - New look for all buttons / cards / background: only `ui_theme.gd`.
 - Nav bar look or animation speed: only the consts at the top of `nav_bar.gd`; nav bar background art: `assets/ui/icons/nav_bg.svg` (keep the top 18 viewBox units = the lip, the SVG is 256x192 px for a 128x96 viewBox).
-- Top bar capsule look: the art is `assets/ui/icons/pill_bg.svg` (viewBox 64x38, 128x76 px; keep the rounded ends within the first and last 19 units, `PillStyle.CAP_UNITS`; the middle is stretched); space around the text: `UiTheme.PILL_PAD_*`. Every capsule is a `PillBox` using `UiTheme.pill()`.
+- Top bar capsule look: the art is `assets/ui/icons/pill_bg.svg` (viewBox 64x30, 128x60 px; keep the rounded ends within the first and last 15 units, `PillStyle.CAP_UNITS`; the middle is stretched). Capsule height: `PillBox.PILL_H` (it must match the SVG's viewBox height; if you change it, redraw the SVG with the same height and radius = half of its face height). Space around the text: `UiTheme.PILL_PAD_*`. Every capsule is a `PillBox` using `UiTheme.pill()`.
 - Top strip icon size (all four the same): only `TopBar.ICON_PX`; how far the icons stick out of the capsules: the icon size against `PillBox.PILL_H` (top and bottom) and `PillBox.ICON_OUT_X` (left). Order: the order of the `_pill` / `HeartPill` calls in `TopBar._init()`.
 - Level star: unlit colour = `OFF_DESATURATE` (0 real colours .. 1 grey) and `OFF_TINT` in `level_star.gd`; if the lit points look off-centre, change `STAR_CENTER`. The 5-level reward itself is not wired yet (the star only shows `(level - 1) % 5` lit points).
 - Hearts: the number sits on the heart icon (`COUNT_*` in `heart_pill.gd`); the countdown and the +1 heart run inside `heart_pill.gd` for display only; nothing spends a heart when a level is lost and nothing is saved.
