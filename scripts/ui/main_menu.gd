@@ -1,6 +1,6 @@
 class_name MainMenu
 extends CanvasLayer
-## Full-screen main menu: TopBar + one screen at a time + NavBar. Opaque, drawn over the game.
+## Full-screen main menu: TopBar + BattlePassBanner + one screen at a time + NavBar. Opaque, drawn over the game.
 ## Game calls build(), open(), close() and listens to `play_pressed`.
 ## Add a screen: make scripts/ui/screens/<x>_screen.gd, add it to NavBar.TABS and to _make().
 ##
@@ -9,7 +9,7 @@ extends CanvasLayer
 ## content lives in `_root`, which _fit() scales up (about 1.67x) and resizes to match the screen.
 ## To make the whole menu bigger / smaller change DESIGN_W (smaller = bigger UI), not the screens.
 ##
-## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + scrolling screen), NavBar ].
+## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + battle pass banner + scrolling screen), NavBar ].
 ## The NavBar is outside the margin, so it spans the full screen width and touches the bottom edge.
 
 signal play_pressed
@@ -21,6 +21,7 @@ const IDS := ["shop", "cards", "home", "leaders", "clan"]
 const FADE := 0.22
 
 var top := TopBar.new()
+var pass_banner := BattlePassBanner.new()
 var nav := NavBar.new()
 
 var _root: Control
@@ -49,6 +50,7 @@ func build(parent: Node) -> void:
 	col.add_theme_constant_override("separation", 8)
 	_margin.add_child(col)
 	col.add_child(top)
+	col.add_child(pass_banner)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -66,6 +68,7 @@ func build(parent: Node) -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	_fill_top_bar()
+	pass_banner.set_data(MenuData.get_data().get("battle_pass", {}))
 
 
 func open(id := "home") -> void:
