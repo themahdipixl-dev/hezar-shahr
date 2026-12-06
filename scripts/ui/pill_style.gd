@@ -1,6 +1,6 @@
 class_name PillStyle
 extends StyleBox
-## Capsule background of the top bar: the SVG `pill_bg.svg` (stylized 3D: bevelled rim, glossy top, thick dark bottom edge, same look as `nav_bg.svg`), a rectangle with rounded corners (radius 9).
+## Capsule background of the top bar: the SVG `pill_bg.svg` (flat dark navy box, thin gold outline, faint top sheen, soft drop shadow), a rectangle with rounded corners (radius 9).
 ## Drawn in three slices: both ends (with the corners) keep their size, only the middle stretches in width (the height is always stretched to the box).
 ## Only draws a background: no content margins (UiTheme.pill() sets them), no text, no icons.
 
