@@ -1,6 +1,6 @@
 class_name HeartPill
 extends PanelContainer
-## Hearts capsule of the top bar: heart icon, "count/max" and, while below max, the time until the next heart.
+## Hearts capsule of the top bar: heart icon, the number of hearts left and, while below max, the time until the next heart.
 ## Counts down and adds a heart by itself. Display only: it does not spend hearts on a lost level and saves nothing.
 ## The icon size comes from the caller (TopBar.ICON_PX).
 
@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 
 
 func _refresh() -> void:
-	_count_label.text = UiTheme.fa(_count) + "/" + UiTheme.fa(_max)
+	_count_label.text = UiTheme.fa(_count)
 	_timer_label.visible = _count < _max
 	var s := maxi(0, ceili(_left))
 	_timer_label.text = _two(s / 60) + ":" + _two(s % 60)
