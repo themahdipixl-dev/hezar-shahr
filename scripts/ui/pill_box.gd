@@ -12,17 +12,13 @@ var _body: PanelContainer
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(0.0, PILL_H)
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_body = PanelContainer.new()
-	_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_body)
+	_build()
 
 
 ## `icon`: any square Control whose custom_minimum_size is its size (drawn over the capsule's left end).
 ## `label`: the text in the middle of the capsule.
 func setup(icon: Control, label: Label) -> void:
+	_build()
 	var px := icon.custom_minimum_size.x
 	var style := UiTheme.pill()
 	style.content_margin_left = maxf(px - ICON_OUT_X + TEXT_GAP, UiTheme.PILL_PAD_X)
@@ -35,3 +31,15 @@ func setup(icon: Control, label: Label) -> void:
 	icon.position = Vector2(-ICON_OUT_X, (PILL_H - px) * 0.5)
 	icon.size = Vector2(px, px)
 	add_child(icon)
+
+
+## Creates the capsule body once. Called from _init() and again from setup(), so a subclass can call setup() from its own _init() safely.
+func _build() -> void:
+	if _body != null:
+		return
+	custom_minimum_size = Vector2(0.0, PILL_H)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_body = PanelContainer.new()
+	_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_body)

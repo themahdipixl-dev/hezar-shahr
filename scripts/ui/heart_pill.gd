@@ -57,8 +57,8 @@ func _refresh() -> void:
 	_count_label.text = UiTheme.fa(_count)
 	_timer_label.visible = _count < _max
 	var s := maxi(0, ceili(_left))
-	_timer_label.text = _two(s / 60) + ":" + _two(s % 60)
+	_timer_label.text = _two(floori(s / 60.0)) + ":" + _two(s % 60)
 
 
 func _two(n: int) -> String:
-	return UiTheme.fa(n / 10) + UiTheme.fa(n % 10)
+	return UiTheme.fa(floori(n / 10.0)) + UiTheme.fa(n % 10)
