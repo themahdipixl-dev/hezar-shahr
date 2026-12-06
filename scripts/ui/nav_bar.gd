@@ -144,6 +144,7 @@ func _make_tab(t: Dictionary) -> void:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiTheme.add_icon_shadow(icon)
 	face.add_child(icon)
 
 	var label := Label.new()

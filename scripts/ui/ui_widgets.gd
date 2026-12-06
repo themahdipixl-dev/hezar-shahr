@@ -24,6 +24,7 @@ static func title(text: String) -> Label:
 	return label(text, 28, UiTheme.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
+## Menu icon with a small soft shadow under it (see UiTheme.add_icon_shadow).
 static func icon(icon_name: String, px: float) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = UiIcons.tex(icon_name)
@@ -32,6 +33,7 @@ static func icon(icon_name: String, px: float) -> TextureRect:
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	UiTheme.add_icon_shadow(t)
 	return t
 
 

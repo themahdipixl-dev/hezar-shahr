@@ -4,6 +4,7 @@ extends RefCounted
 ## shared by every menu screen. Change the look of the whole menu here.
 ## The one game font is Lalezar; it is also the project default font (project.godot, gui/theme/custom_font).
 ## Text style (dark outline that grows with the font size + soft shadow below): `style_text()`.
+## Icon style (small soft shadow below): `add_icon_shadow()`.
 
 const NAVY := Color("0b1238")
 const LAPIS := Color("1b2a72")
@@ -28,9 +29,28 @@ const OUTLINE_MIN := 2         ## thinnest outline in pixels (thin outlines keep
 const OUTLINE_MAX := 6         ## thickest outline in pixels
 const SHADOW_DY := 2           ## text shadow offset downwards
 const SHADOW_COLOR := Color(0, 0, 0, 0.3)
+const ICON_SHADOW_DY := 2.0        ## icon shadow offset downwards (design units)
+const ICON_SHADOW_ALPHA := 0.35    ## icon shadow darkness
+const ICON_SHADOW_SPREAD := 0.03   ## icon shadow blur radius as a fraction of the icon size
+const SHADOW_SHADER := """
+shader_type canvas_item;
+uniform float spread = 0.03;
+uniform float alpha = 0.35;
+void fragment() {
+	float a = texture(TEXTURE, UV).a;
+	for (int i = 0; i < 8; i++) {
+		float ang = float(i) * 0.785398;
+		vec2 d = vec2(cos(ang), sin(ang));
+		a += texture(TEXTURE, UV + d * spread).a;
+		a += texture(TEXTURE, UV + d * spread * 0.5).a;
+	}
+	COLOR = vec4(0.0, 0.0, 0.0, a / 17.0 * alpha);
+}
+"""
 
 static var _font: Font
 static var _font_checked := false
+static var _shadow_mat: ShaderMaterial
 
 
 ## The game font with sharp rendering settings (the menu is drawn scaled, so soft edges show quickly).
@@ -53,6 +73,24 @@ static func style_text(c: Control, size: int, outline_color := NAVY) -> void:
 	c.add_theme_constant_override("shadow_offset_x", 0)
 	c.add_theme_constant_override("shadow_offset_y", SHADOW_DY)
 	c.add_theme_constant_override("shadow_outline_size", o)
+
+
+## Small soft shadow under an icon: a blurred black copy of its texture drawn behind it as a child.
+## Call after the icon's texture and stretch settings are set. Follows the icon's size and opacity.
+static func add_icon_shadow(icon: TextureRect) -> void:
+	if icon.texture == null:
+		return
+	var s := TextureRect.new()
+	s.texture = icon.texture
+	s.expand_mode = icon.expand_mode
+	s.stretch_mode = icon.stretch_mode
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.show_behind_parent = true
+	s.material = _shadow_material()
+	s.set_anchors_preset(Control.PRESET_FULL_RECT)
+	s.offset_top = ICON_SHADOW_DY
+	s.offset_bottom = ICON_SHADOW_DY
+	icon.add_child(s)
 
 
 ## Full-screen menu background: lapis gradient, lighter at the top. Opaque and blocks clicks.
@@ -148,3 +186,14 @@ static func _sharpen(f: Font) -> void:
 	ff.hinting = TextServer.HINTING_LIGHT
 	ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
 	ff.generate_mipmaps = false
+
+
+static func _shadow_material() -> ShaderMaterial:
+	if _shadow_mat == null:
+		var sh := Shader.new()
+		sh.code = SHADOW_SHADER
+		_shadow_mat = ShaderMaterial.new()
+		_shadow_mat.shader = sh
+		_shadow_mat.set_shader_parameter("spread", ICON_SHADOW_SPREAD)
+		_shadow_mat.set_shader_parameter("alpha", ICON_SHADOW_ALPHA)
+	return _shadow_mat
