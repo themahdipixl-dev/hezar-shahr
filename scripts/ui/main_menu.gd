@@ -65,8 +65,7 @@ func build(parent: Node) -> void:
 	nav.selected.connect(_show)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
-	var p: Dictionary = MenuData.get_data().get("player", {})
-	top.set_values(int(p.get("level", 1)), int(p.get("coins", 0)), int(p.get("gems", 0)))
+	_fill_top_bar()
 
 
 func open(id := "home") -> void:
@@ -77,6 +76,13 @@ func open(id := "home") -> void:
 
 func close() -> void:
 	visible = false
+
+
+func _fill_top_bar() -> void:
+	var p: Dictionary = MenuData.get_data().get("player", {})
+	top.set_values(int(p.get("level", 1)), int(p.get("coins", 0)), int(p.get("gems", 0)))
+	var h: Dictionary = p.get("hearts", {})
+	top.set_hearts(int(h.get("count", 5)), int(h.get("max", 5)), float(h.get("regen_sec", 1200)), float(h.get("next_in", 0)))
 
 
 func _make(id: String) -> Control:

@@ -2,12 +2,12 @@ class_name UiIcons
 extends RefCounted
 ## Loads menu icons by name from assets/ui/icons/ (cached).
 ## tex(): SVG icons `<name>.svg`. Names: cup shop cards home crown clan chest bomb wild slow back lock.
-## The names in ALIASES (coin gem star) load the painted PNG instead, so data and screens keep using the short names.
+## The names in ALIASES (coin gem star heart) load the painted PNG instead, so data and screens keep using the short names.
 ## png(): painted PNG art `<name>.png` (case-sensitive, e.g. "Chest"), used by the nav bar, the top bar and the aliases.
 ## A missing file gives null (the icon is simply not shown).
 
 const DIR := "res://assets/ui/icons/"
-const ALIASES := {"coin": "Coin", "gem": "Almas", "star": "On_star"}
+const ALIASES := {"coin": "Coin", "gem": "Almas", "star": "On_star", "heart": "Heart"}
 
 static var _cache := {}
 

@@ -1,5 +1,5 @@
 {
-	"player": {"level": 7, "trophies": 1240, "coins": 3450, "gems": 120},
+	"player": {"level": 7, "trophies": 1240, "coins": 3450, "gems": 120, "hearts": {"count": 3, "max": 5, "regen_sec": 1200, "next_in": 754}},
 	"season": {"label": "فصل ۱", "title": "تهران"},
 	"progress": {"levels": 5, "current": 3},
 	"chests": [
