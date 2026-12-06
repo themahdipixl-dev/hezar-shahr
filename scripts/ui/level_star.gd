@@ -3,12 +3,11 @@ extends Control
 ## Star icon for the level capsule of the top bar. Over the dull star (Off_star.png) one point of the bright
 ## star (On_star.png) is drawn for every level finished since the last reward, so a full star = POINTS levels = one reward.
 ## Both pictures must be the same size with the star in the same place.
-## Only draws: no number (the capsule shows it), no rewards, no progress saving.
+## Only draws: no number (the capsule shows it), no rewards, no progress saving. Its size comes from the caller (TopBar.ICON_PX).
 
 const OFF_ART := "Off_star"
 const ON_ART := "On_star"
 const POINTS := 5                        ## points on the star = levels per reward
-const SIZE_PX := 36.0                    ## icon size (design units)
 const STAR_CENTER := Vector2(0.5, 0.55)  ## middle of the star inside the picture (fraction of width / height)
 const REACH := 1.2                       ## length of a lit wedge (fraction of the icon size), long enough to cover the star
 const ARC_STEPS := 4                     ## corners on the outer edge of a wedge
@@ -18,8 +17,9 @@ var _on: Texture2D
 var _lit := 0
 
 
-func _init() -> void:
-	custom_minimum_size = Vector2(SIZE_PX, SIZE_PX)
+func _init(px: float) -> void:
+	custom_minimum_size = Vector2(px, px)
+	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

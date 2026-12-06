@@ -2,8 +2,8 @@ class_name HeartPill
 extends PanelContainer
 ## Hearts capsule of the top bar: heart icon, "count/max" and, while below max, the time until the next heart.
 ## Counts down and adds a heart by itself. Display only: it does not spend hearts on a lost level and saves nothing.
+## The icon size comes from the caller (TopBar.ICON_PX).
 
-const ICON_PX := 30.0
 const COUNT_FONT_SIZE := 15
 const TIMER_FONT_SIZE := 11
 const TIMER_LINE_GAP := -2    ## pulls the timer closer to the count
@@ -17,14 +17,14 @@ var _count_label: Label
 var _timer_label: Label
 
 
-func _init() -> void:
+func _init(icon_px: float) -> void:
 	add_theme_stylebox_override("panel", UiTheme.pill())
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", INNER_GAP)
 	add_child(h)
-	h.add_child(UiWidgets.icon("heart", ICON_PX))
+	h.add_child(UiWidgets.icon("heart", icon_px))
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER

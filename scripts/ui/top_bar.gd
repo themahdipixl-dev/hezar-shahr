@@ -1,10 +1,10 @@
 class_name TopBar
 extends HBoxContainer
 ## Strip at the top of the menu: four capsules, left to right: level (star, see LevelStar), hearts (see HeartPill), coins, gems.
-## Call set_values() / set_hearts() to refresh the numbers.
+## Every capsule icon has the same size, ICON_PX. Call set_values() / set_hearts() to refresh the numbers.
 
 const GAP := 6
-const PILL_ICON_PX := 30.0
+const ICON_PX := 24.0        ## size of all four capsule icons (design units)
 const PILL_FONT_SIZE := 15
 
 var _star: LevelStar
@@ -16,12 +16,12 @@ var _gems: Label
 
 func _init() -> void:
 	add_theme_constant_override("separation", GAP)
-	_star = LevelStar.new()
+	_star = LevelStar.new(ICON_PX)
 	_level = _pill(_star)
-	_hearts = HeartPill.new()
+	_hearts = HeartPill.new(ICON_PX)
 	add_child(_hearts)
-	_coins = _pill(UiWidgets.icon("coin", PILL_ICON_PX))
-	_gems = _pill(UiWidgets.icon("gem", PILL_ICON_PX))
+	_coins = _pill(UiWidgets.icon("coin", ICON_PX))
+	_gems = _pill(UiWidgets.icon("gem", ICON_PX))
 
 
 func set_values(level: int, coins: int, gems: int) -> void:
