@@ -1,7 +1,7 @@
 class_name UiWidgets
 extends RefCounted
 ## Small builders for the controls every menu screen uses. Screens compose these;
-## the look itself comes from UiTheme and UiIcons.
+## the look itself comes from UiTheme, IconStyle and UiIcons.
 
 
 ## `outlined` = game text style (outline + shadow, see UiTheme.style_text); `outline_color` = dark shade of the box behind the text.
@@ -24,16 +24,13 @@ static func title(text: String) -> Label:
 	return label(text, 28, UiTheme.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
-## Menu icon with a small soft shadow under it (see UiTheme.add_icon_shadow).
+## Menu icon in the game icon style (see IconStyle: shadow, sharp scaling, proportions).
 static func icon(icon_name: String, px: float) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = UiIcons.tex(icon_name)
 	t.custom_minimum_size = Vector2(px, px)
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	UiTheme.add_icon_shadow(t)
+	IconStyle.apply(t)
 	return t
 
 

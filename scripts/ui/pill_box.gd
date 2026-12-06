@@ -58,9 +58,7 @@ func add_plus() -> void:
 		return
 	_plus = TextureRect.new()
 	_plus.texture = t
-	_plus.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_plus.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	IconStyle.apply(_plus)
 	_plus.anchor_left = 1.0
 	_plus.anchor_right = 1.0
 	_plus.anchor_top = FACE_H * 0.5 / PILL_H
