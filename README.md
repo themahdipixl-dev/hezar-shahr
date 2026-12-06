@@ -31,6 +31,7 @@ The main scene is `scenes/main.tscn`, which runs `scripts/game.gd`.
 - `tools/path_editor.tscn`: dev tool to draw hand-made paths on the art (run with F6)
 - `assets/fields/`: level background images (`Tehran_field.webp`)
 - `assets/ui/fonts/`: the game font, Lalezar (`Lalezar-Regular.ttf`, set as the project default font)
+- `assets/ui/banners/`: big painted menu banners (`golden_ticket_frame.webp`, the golden ticket, used by `scripts/ui/battle_pass_banner.gd`)
 
 Art is being added step by step; the remaining code-drawn shapes (balls, lane, shooter, HUD) are placeholders that will be replaced by real art.
 
