@@ -12,7 +12,7 @@ const TEXT_GAP := 4.0      ## space between the icon and the text area
 const PLUS_ART := "plus"   ## assets/ui/icons/plus.svg
 const PLUS_PX := 12.0      ## size of the plus button
 const PLUS_INSET := 6.0    ## space between the plus button and the capsule's right edge
-const PLUS_DY := 0.0       ## fine tuning: moves the plus up (negative) or down; 0 = exactly the centre of the capsule's face
+const PLUS_DY := -1.0      ## fine tuning: moves the plus up (negative) or down; 0 = exactly the centre of the capsule's face
 const PLUS_TEXT_GAP := 2.0 ## space between the text area and the plus button
 
 var _body: PanelContainer
