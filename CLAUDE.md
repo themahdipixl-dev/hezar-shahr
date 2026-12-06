@@ -34,7 +34,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 
 Abilities: `bomb | wild | slow | rewind`. Ball colour ids: `0..5` palette, `-1` wild, `-2` bomb.
 Open only the file for the task; most are 1-6KB. `board.gd` has no drawing/UI, `board_renderer.gd` and `hud.gd` have no rules.
-Menu quick map (details in `scripts/ui/README.md`): look/colours -> `ui_theme.gd`; top strip (level, hearts, coins, gems) -> `top_bar.gd`; star icon (5 points = 5 levels) -> `level_star.gd`; hearts capsule + regen timer -> `heart_pill.gd`; one tab -> `scripts/ui/screens/<tab>_screen.gd`; tab order/icons -> `nav_bar.gd`.
+Menu quick map (details in `scripts/ui/README.md`): look/colours -> `ui_theme.gd`; top strip (level, hearts, coins, gems) -> `top_bar.gd`; capsule background (SVG) -> `pill_style.gd` + `assets/ui/icons/pill_bg.svg`; star icon (5 points = 5 levels) -> `level_star.gd`; hearts capsule + regen timer -> `heart_pill.gd`; one tab -> `scripts/ui/screens/<tab>_screen.gd`; tab order/icons -> `nav_bar.gd`.
 
 ## Level data (chapter -> layout -> level)
 One JSON per chapter (city): `data/levels/tehran.json`.
@@ -74,9 +74,9 @@ Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized ico
 (`هزار_شهر___پروتوتایپ_UI.html`). Tabs, left to right: shop, cards, home (default), leaderboard, clan.
 - Built entirely in code (no scenes). `game.gd` calls `menu.build(self)` once and `menu.open("home")`; Play emits `play_pressed`.
 - All content comes from `data/menu_demo.json` through `MenuData.get_data()` (demo values; swap this one function for real player data).
-- Top strip: four capsules (icon + number): level (5-point star, one point lights per level, so 5 levels = one reward), hearts (`count/max` + a 20 minute countdown per heart), coins, gems. Art: `On_star.png` / `Off_star.png`, `Heart.png`, `Coin.png`, `Almas.png`.
+- Top strip: four capsules (icon + number) with a stylized 3D SVG background (`pill_bg.svg`, drawn by `PillStyle`, same look as the bottom nav bar): level (5-point star, one point lights per level, so 5 levels = one reward), hearts (the number of hearts left is drawn on the heart icon; a 20 minute countdown per heart beside it), coins, gems. Art: `On_star.png` (the unlit star is made from it by a shader), `Heart.png`, `Coin.png`, `Almas.png`.
 - Icons: `assets/ui/icons/<n>.svg` (12 small text SVGs, 64x64 viewBox). Names: cup shop cards home crown clan chest bomb wild slow back lock.
-  Painted PNGs: `Coin.png`, `Almas.png`, `Heart.png`, `On_star.png`, `Off_star.png` plus the nav icons. The short names `coin`, `gem`, `star`, `heart` still work everywhere (`UiIcons.ALIASES` points them at the PNGs).
+  Painted PNGs: `Coin.png`, `Almas.png`, `Heart.png`, `On_star.png` plus the nav icons. The short names `coin`, `gem`, `star`, `heart` still work everywhere (`UiIcons.ALIASES` points them at the PNGs).
 - Not wired yet: shop / clan / card buttons do nothing, chests do not open, the 5-level star reward is only drawn (nothing is given), hearts are not spent on a lost level, coins/gems/hearts are demo numbers, no progress saving.
 
 ## UI prototype (summary; full map in `scripts/ui_proto/README.md`)
@@ -105,11 +105,11 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - Colors are hex strings: `Color("RRGGBB")` in code, `"RRGGBB"` in JSON.
 - Data (levels, cards, menu demo content) lives in `data/` and `cards.gd`, not in code files that run the game.
 - Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; menu: MainMenu, TopBar, LevelStar, HeartPill, NavBar,
-  HomeScreen, ShopScreen, CardsScreen, LeadersScreen, ClanScreen, UiTheme, UiWidgets, UiIcons, MenuData; UI prototype: HzMenu, HzTopBar, HzNav,
+  HomeScreen, ShopScreen, CardsScreen, LeadersScreen, ClanScreen, UiTheme, PillStyle, UiWidgets, UiIcons, MenuData; UI prototype: HzMenu, HzTopBar, HzNav,
   HzScreens, HzTheme, HzBox, HzButton, HzWidgets, HzBackground, HzIcons; tools: LevelPanel, ChapterEdit, UiKit).
   Avoid circular dependencies between them: Board -> BallStyle/Track; BoardRenderer -> Board/Track/BallStyle/FieldBackground;
   LevelData -> BallStyle; ChapterEdit -> LevelData/FieldBackground; LevelPanel -> UiKit/ChapterEdit/LevelData/BallStyle;
-  MainMenu -> TopBar/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; TopBar -> LevelStar/HeartPill -> UiWidgets/UiTheme/UiIcons; screens read data only through MenuData;
+  MainMenu -> TopBar/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; UiTheme -> PillStyle -> UiIcons; TopBar -> LevelStar/HeartPill -> UiWidgets/UiTheme/UiIcons; screens read data only through MenuData;
   HzMenu -> HzTopBar/HzNav/HzScreens -> HzButton/HzWidgets -> HzTheme/HzBox/HzIcons (HzBackground is used by HzMenu only);
   game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/, nothing in scripts/ui/ depends on Board/Hud,
   nothing in scripts/ui_proto/ depends on anything outside it.
