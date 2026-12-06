@@ -5,6 +5,7 @@ extends RefCounted
 ## The one game font is Lalezar; it is also the project default font (project.godot, gui/theme/custom_font).
 ## Text style (dark outline that grows with the font size + soft shadow below): `style_text()`.
 ## Icon style (small soft shadow below): `add_icon_shadow()`.
+## Top bar capsule: `pill()` = the SVG capsule `pill_bg.svg` drawn by PillStyle (flat box if the SVG is missing).
 
 const NAVY := Color("0b1238")
 const LAPIS := Color("1b2a72")
@@ -32,6 +33,9 @@ const SHADOW_COLOR := Color(0, 0, 0, 0.3)
 const ICON_SHADOW_DY := 2.0        ## icon shadow offset downwards (design units)
 const ICON_SHADOW_ALPHA := 0.35    ## icon shadow darkness
 const ICON_SHADOW_SPREAD := 0.03   ## icon shadow blur radius as a fraction of the icon size
+const PILL_PAD_X := 9.0        ## space between the capsule's rounded end and its content
+const PILL_PAD_TOP := 6.0
+const PILL_PAD_BOTTOM := 8.0   ## bigger than the top: the capsule's dark bottom edge takes 3 units
 const SHADOW_SHADER := """
 shader_type canvas_item;
 uniform float spread = 0.03;
@@ -147,8 +151,16 @@ static func slot() -> StyleBoxFlat:
 	return box(Color("1d2a78"), NAVY, 14, 4, 8)
 
 
-static func pill() -> StyleBoxFlat:
-	return box(NAVY, Color("1a2562"), 17, 2, 6)
+## Top bar capsule: stylized 3D SVG background (see PillStyle). Falls back to a flat box if the SVG is missing.
+static func pill() -> StyleBox:
+	var s := PillStyle.new()
+	if not s.has_art():
+		return box(NAVY, Color("1a2562"), 17, 2, 6)
+	s.content_margin_left = PILL_PAD_X
+	s.content_margin_right = PILL_PAD_X
+	s.content_margin_top = PILL_PAD_TOP
+	s.content_margin_bottom = PILL_PAD_BOTTOM
+	return s
 
 
 ## Styles for a button kind ("gold", "green"): {up, down, text}. `down` sinks the button.
