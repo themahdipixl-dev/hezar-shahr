@@ -66,7 +66,7 @@ func build(parent: Node) -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	var p: Dictionary = MenuData.get_data().get("player", {})
-	top.set_values(int(p.get("level", 1)), int(p.get("trophies", 0)), int(p.get("coins", 0)), int(p.get("gems", 0)))
+	top.set_values(int(p.get("level", 1)), int(p.get("coins", 0)), int(p.get("gems", 0)))
 
 
 func open(id := "home") -> void:
