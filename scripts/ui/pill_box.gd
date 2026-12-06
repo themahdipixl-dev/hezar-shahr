@@ -2,16 +2,17 @@ class_name PillBox
 extends Control
 ## One top-bar capsule (a rectangle with rounded corners): the SVG background (UiTheme.pill()), a text in the middle and an icon on the left end.
 ## The icon is bigger than the capsule, so it sticks out of the capsule's top, bottom and left edges.
-## Optional plus button (add_plus()): pinned to the capsule's own right edge and vertical centre (anchors), so it does not depend on the text, the icon or any other child.
+## Optional plus button (add_plus()): pinned to the capsule's own right edge and to the vertical centre of the capsule's face (anchors), so it does not depend on the text, the icon or any other child.
 ## Only layout: it knows no numbers or game data. Fill it with setup(icon, label).
 
 const PILL_H := 30.0       ## capsule height (design units); matches the 64x30 viewBox of pill_bg.svg
+const FACE_H := 28.0       ## height of the capsule's face in pill_bg.svg (the soft shadow under it takes the other 2 units)
 const ICON_OUT_X := 6.0    ## how far the icon sticks out past the capsule's left edge
 const TEXT_GAP := 4.0      ## space between the icon and the text area
 const PLUS_ART := "plus"   ## assets/ui/icons/plus.svg
-const PLUS_PX := 16.0      ## size of the plus button
-const PLUS_INSET := 4.0    ## space between the plus button and the capsule's right edge
-const PLUS_DY := -1.0      ## moves the plus up (negative) or down; the capsule's shadow takes the bottom 2 units, so -1 centres it on the face
+const PLUS_PX := 12.0      ## size of the plus button
+const PLUS_INSET := 6.0    ## space between the plus button and the capsule's right edge
+const PLUS_DY := 0.0       ## fine tuning: moves the plus up (negative) or down; 0 = exactly the centre of the capsule's face
 const PLUS_TEXT_GAP := 2.0 ## space between the text area and the plus button
 
 var _body: PanelContainer
@@ -61,8 +62,8 @@ func add_plus() -> void:
 	_plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_plus.anchor_left = 1.0
 	_plus.anchor_right = 1.0
-	_plus.anchor_top = 0.5
-	_plus.anchor_bottom = 0.5
+	_plus.anchor_top = FACE_H * 0.5 / PILL_H
+	_plus.anchor_bottom = FACE_H * 0.5 / PILL_H
 	_plus.offset_left = -(PLUS_PX + PLUS_INSET)
 	_plus.offset_right = -PLUS_INSET
 	_plus.offset_top = -PLUS_PX * 0.5 + PLUS_DY
