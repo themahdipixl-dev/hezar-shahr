@@ -1,10 +1,11 @@
 class_name TopBar
 extends HBoxContainer
 ## Strip at the top of the menu: four capsules, left to right: level (star, see LevelStar), hearts (see HeartPill), coins, gems.
+## Each capsule is a PillBox: the icon sits on its left end, bigger than the capsule, and sticks out of its top, bottom and left edges.
 ## Every capsule icon has the same size, ICON_PX. Call set_values() / set_hearts() to refresh the numbers.
 
-const GAP := 6
-const ICON_PX := 24.0        ## size of all four capsule icons (design units)
+const GAP := 14              ## space between capsules; bigger than PillBox.ICON_OUT_X so an icon never touches the capsule before it
+const ICON_PX := 44.0        ## size of all four capsule icons (design units)
 const PILL_FONT_SIZE := 15
 
 var _star: LevelStar
@@ -35,17 +36,10 @@ func set_hearts(count: int, max_count: int, regen_sec: float, next_in_sec: float
 	_hearts.set_hearts(count, max_count, regen_sec, next_in_sec)
 
 
-## One capsule: `icon` then a number label. Returns the label.
+## One capsule: `icon` on its left end, a number label in the middle. Returns the label.
 func _pill(icon: Control) -> Label:
-	var p := UiWidgets.panel(UiTheme.pill())
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 4)
-	p.add_child(h)
-	h.add_child(icon)
 	var l := UiWidgets.label("", PILL_FONT_SIZE)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(l)
+	var p := PillBox.new()
+	p.setup(icon, l)
 	add_child(p)
 	return l

@@ -1,15 +1,15 @@
 class_name HeartPill
-extends PanelContainer
-## Hearts capsule of the top bar: the heart icon with the number of hearts left on it and, while below max, the time until the next heart beside it.
+extends PillBox
+## Hearts capsule of the top bar: the heart icon (with the number of hearts left drawn on it) sits on the capsule's left end,
+## the time until the next heart is the text in the middle of the capsule (hidden while the hearts are full).
 ## Counts down and adds a heart by itself. Display only: it does not spend hearts on a lost level and saves nothing.
-## The icon size comes from the caller (TopBar.ICON_PX). The capsule background comes from UiTheme.pill().
+## The icon size comes from the caller (TopBar.ICON_PX). Capsule layout and look: PillBox, UiTheme.pill().
 
-const COUNT_FONT_SIZE := 14
+const COUNT_FONT_SIZE := 20
 const COUNT_COLOR := Color.WHITE
 const COUNT_OUTLINE := Color("7a1020")   ## dark red outline of the number on the heart
-const COUNT_DY := -1.0                    ## moves the number up (negative) or down so it sits in the middle of the heart
-const TIMER_FONT_SIZE := 13
-const INNER_GAP := 4
+const COUNT_DY := -2.0                    ## moves the number up (negative) or down so it sits in the middle of the heart
+const TIMER_FONT_SIZE := 15
 
 var _count := 0
 var _max := 5
@@ -20,13 +20,6 @@ var _timer_label: Label
 
 
 func _init(icon_px: float) -> void:
-	add_theme_stylebox_override("panel", UiTheme.pill())
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var h := HBoxContainer.new()
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_theme_constant_override("separation", INNER_GAP)
-	add_child(h)
 	var heart := UiWidgets.icon("heart", icon_px)
 	_count_label = UiWidgets.label("", COUNT_FONT_SIZE, COUNT_COLOR, HORIZONTAL_ALIGNMENT_CENTER, true, COUNT_OUTLINE)
 	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -35,9 +28,8 @@ func _init(icon_px: float) -> void:
 	_count_label.offset_top = COUNT_DY
 	_count_label.offset_bottom = COUNT_DY
 	heart.add_child(_count_label)
-	h.add_child(heart)
 	_timer_label = UiWidgets.label("", TIMER_FONT_SIZE, UiTheme.CREAM)
-	h.add_child(_timer_label)
+	setup(heart, _timer_label)
 	set_process(false)
 
 
