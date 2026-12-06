@@ -25,7 +25,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 | Level data (add/edit levels, layouts, difficulty curve) | `data/levels/<chapter>.json` |
 | Level JSON loader, difficulty curve, path generators | `scripts/level_data.gd` |
 | **Main menu** (shop / cards / home / leaderboard / clan tabs): anything | `scripts/ui/README.md` first (it has its own file map), then only the one file |
-| **Golden ticket banner** (بلیت طلایی, battle pass, gold bar under the top strip): look, colours, sizes | `scripts/ui/battle_pass_banner.gd` |
+| **Golden ticket banner** (بلیت طلایی, battle pass, painted ticket image under the top strip): where title / bar / icon sit on the image, colours, font sizes | `scripts/ui/battle_pass_banner.gd` (image: `assets/ui/banners/golden_ticket_frame.webp`) |
 | **UI prototype** (exact port of the HTML menu, `Hz*` classes, preview only): anything | `scripts/ui_proto/README.md` first (it has its own file map), then only the one file |
 | Menu demo content (names, prices, trophies, chests, hearts, battle pass numbers) | `data/menu_demo.json` |
 | Level editor canvas (draw path, switch levels, save) | `tools/path_editor.gd` |
@@ -76,7 +76,7 @@ Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized ico
 - Built entirely in code (no scenes). `game.gd` calls `menu.build(self)` once and `menu.open("home")`; Play emits `play_pressed`.
 - All content comes from `data/menu_demo.json` through `MenuData.get_data()` (demo values; swap this one function for real player data).
 - Top strip: four capsules (`PillBox`) with a stylized 3D SVG background (`pill_bg.svg`, drawn by `PillStyle`, same look as the bottom nav bar). Each icon is big and sits on the capsule's left end, sticking out of its top, bottom and left edges: level (5-point star, one point lights per level, so 5 levels = one reward), hearts (the number of hearts left is drawn on the heart icon; the 20 minute countdown per heart is the text in the middle of the capsule), coins, gems. Art: `On_star.png` (the unlit star is made from it by a shader), `Heart.png`, `Coin.png`, `Almas.png`.
-- Golden ticket banner ("بلیت طلایی", battle pass): gold panel right under the top strip, shown on every tab. Title tab on the top left, diamond icon, progress bar `done/total` with the time left under it, hanging ribbon on the right. Built by `BattlePassBanner` (`battle_pass_banner.gd`), numbers from the `battle_pass` key of `data/menu_demo.json` (missing key = hidden). Display only.
+- Golden ticket banner ("بلیت طلایی", battle pass): a painted gold ticket image right under the top strip, shown on every tab. Built by `BattlePassBanner` (`battle_pass_banner.gd`) from `assets/ui/banners/golden_ticket_frame.webp`: crown icon in the octagon on the left, the title ("بلیت طلایی") on the title plate on top, a slim progress bar `done/total` with the time left at its right end (the bar is drawn under the image and shows through a transparent hole in it), purple ribbon with a star on the right (part of the image). Every part is placed with fractions of the image (`TITLE_RECT`, `BAR_RECT`, `ICON_RECT`) and the banner keeps the image's aspect ratio. Numbers from the `battle_pass` key of `data/menu_demo.json` (missing key = hidden). Display only.
 - Icons: `assets/ui/icons/<n>.svg` (12 small text SVGs, 64x64 viewBox). Names: cup shop cards home crown clan chest bomb wild slow back lock.
   Painted PNGs: `Coin.png`, `Almas.png`, `Heart.png`, `On_star.png` plus the nav icons. The short names `coin`, `gem`, `star`, `heart` still work everywhere (`UiIcons.ALIASES` points them at the PNGs).
 - Not wired yet: shop / clan / card buttons do nothing, chests do not open, the 5-level star reward is only drawn (nothing is given), the golden ticket has no rewards or buying and its time is plain text, hearts are not spent on a lost level, coins/gems/hearts are demo numbers, no progress saving.
@@ -98,6 +98,8 @@ Art is being made and will progressively replace the code-drawn placeholders.
   - `assets/tracks/manhole_lid.png`: loose lid, drawn 76 units wide ON TOP of the balls at the start only, `LID_BACK` units behind the
     first point (against the path direction), so balls come out from under it. Optional.
 - Menu icons: `assets/ui/icons/*.svg` and painted `*.png` (see above). Safe to open, but only when changing an icon.
+- Menu banners: `assets/ui/banners/golden_ticket_frame.webp` (1024x386, transparent; the progress slot is a transparent hole), loaded by `battle_pass_banner.gd`.
+  In the Import dock turn **Mipmaps > Generate** on for it (it is drawn smaller than 1024 px wide). A new banner image goes in the same folder.
 - Placeholder visuals to swap for art: `ball_style.gd` (balls), `board_renderer.gd` (lane, shooter, effects), `hud.gd` (buttons/overlay).
 - Font: Lalezar (one weight), `assets/ui/fonts/Lalezar-Regular.ttf`. It is the project default font (`project.godot`, `gui/theme/custom_font`), so `hud.gd` and every Label/Button get it; `ui_theme.gd` and `hz_theme.gd` also load it by path.
 
