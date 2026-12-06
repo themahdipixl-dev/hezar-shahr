@@ -6,7 +6,7 @@ extends StyleBox
 
 const ART := "pill_bg"      ## assets/ui/icons/pill_bg.svg
 const PX_PER_UNIT := 2.0   ## the SVG is drawn at 2 texture pixels per design unit (it is 128 px wide for crispness)
-const CAP_UNITS := 19.0    ## width of each rounded end (design units), never stretched
+const CAP_UNITS := 15.0    ## width of each rounded end (design units), never stretched
 
 var _tex: Texture2D
 

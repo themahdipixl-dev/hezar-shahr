@@ -4,8 +4,8 @@ extends Control
 ## The icon is bigger than the capsule, so it sticks out of the capsule's top, bottom and left edges.
 ## Only layout: it knows no numbers or game data. Fill it with setup(icon, label).
 
-const PILL_H := 38.0       ## capsule height (design units); matches the 64x38 viewBox of pill_bg.svg
-const ICON_OUT_X := 8.0    ## how far the icon sticks out past the capsule's left edge
+const PILL_H := 30.0       ## capsule height (design units); matches the 64x30 viewBox of pill_bg.svg (lower = a longer, slimmer capsule)
+const ICON_OUT_X := 6.0    ## how far the icon sticks out past the capsule's left edge
 const TEXT_GAP := 4.0      ## space between the icon and the text area
 
 var _body: PanelContainer

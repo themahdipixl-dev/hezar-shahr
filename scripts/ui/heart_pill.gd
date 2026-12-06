@@ -5,11 +5,11 @@ extends PillBox
 ## Counts down and adds a heart by itself. Display only: it does not spend hearts on a lost level and saves nothing.
 ## The icon size comes from the caller (TopBar.ICON_PX). Capsule layout and look: PillBox, UiTheme.pill().
 
-const COUNT_FONT_SIZE := 20
+const COUNT_FONT_SIZE := 16
 const COUNT_COLOR := Color.WHITE
 const COUNT_OUTLINE := Color("7a1020")   ## dark red outline of the number on the heart
 const COUNT_DY := -2.0                    ## moves the number up (negative) or down so it sits in the middle of the heart
-const TIMER_FONT_SIZE := 15
+const TIMER_FONT_SIZE := 14
 
 var _count := 0
 var _max := 5

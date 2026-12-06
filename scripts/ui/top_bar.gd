@@ -4,9 +4,9 @@ extends HBoxContainer
 ## Each capsule is a PillBox: the icon sits on its left end, bigger than the capsule, and sticks out of its top, bottom and left edges.
 ## Every capsule icon has the same size, ICON_PX. Call set_values() / set_hearts() to refresh the numbers.
 
-const GAP := 14              ## space between capsules; bigger than PillBox.ICON_OUT_X so an icon never touches the capsule before it
-const ICON_PX := 44.0        ## size of all four capsule icons (design units)
-const PILL_FONT_SIZE := 15
+const GAP := 12              ## space between capsules; bigger than PillBox.ICON_OUT_X so an icon never touches the capsule before it
+const ICON_PX := 36.0        ## size of all four capsule icons (design units)
+const PILL_FONT_SIZE := 14
 
 var _star: LevelStar
 var _hearts: HeartPill
