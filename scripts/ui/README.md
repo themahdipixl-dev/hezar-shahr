@@ -11,7 +11,7 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 | Load an icon by name: `tex()` = `assets/ui/icons/<n>.svg` (names in `ALIASES` = coin gem star heart load the PNG instead), `png()` = painted `assets/ui/icons/<n>.png` | `ui_icons.gd` |
 | Demo content (names, prices, coins, hearts...) | `data/menu_demo.json` via `menu_data.gd` |
 | Top strip: four capsules, left to right: level (star), hearts, coins, gems. Order = the order in `_init()`; ONE icon size for all four: `ICON_PX`; also `GAP`, `PILL_FONT_SIZE` | `top_bar.gd` |
-| Star icon of the level capsule: one point lights per level (`POINTS`, `STAR_CENTER`), `set_level()`; size comes from `TopBar.ICON_PX`; no number (the capsule shows it) | `level_star.gd` |
+| Star icon of the level capsule, from `On_star.png` only: unlit look = shader (`OFF_DESATURATE`, `OFF_TINT`), one point in real colours per level (`POINTS`, `STAR_CENTER`), `set_level()`; size comes from `TopBar.ICON_PX`; no number (the capsule shows it) | `level_star.gd` |
 | Hearts capsule: heart icon, `count/max`, countdown to the next heart while below max (`COUNT_FONT_SIZE`, `TIMER_FONT_SIZE`), `set_hearts()`; icon size comes from `TopBar.ICON_PX` | `heart_pill.gd` |
 | Bottom nav bar: full-width, "expanding pill" style (only the active tab is wide, lifted and shows its label; others are narrow icons with thin separators). Background = `nav_bg.svg` (top lip keeps its size, the rest stretches: `BG_ART`, `BG_PX_PER_UNIT`, `BG_TOP_UNITS`). The pill is the painted image `Nav_pill.png`, scaled by the tab width (only its middle band stretches in height) and reaching the screen's bottom edge. Tab order, labels, PNG icon names, per-icon `scale`: `TABS`; pill image: `PILL_ART`, `PILL_SLICE_TOP`, `PILL_SLICE_BOTTOM`; sizes, weights, colours, times: consts at the top (`PAD_X`, `PAD_TOP`, `BAR_H`, `LIFT`, `GAP`, `W_ON`, `W_OFF`, `ICON_OFF`, `ICON_ON`, `ICON_DIM`, `FONT_SIZE`, `LABEL_H`, `PILL_INSET`, `SEP_W`, `SEP_INSET`, `SEP_COLOR`, `PRESS_SCALE`, `BAR_COLOR`, `ANIM`) | `nav_bar.gd` |
 | Assembles top bar + screens + nav bar, tab fade (`FADE`), scaling to the screen, phone safe-area inset, `open()` / `close()`, `play_pressed` | `main_menu.gd` |
@@ -20,11 +20,11 @@ Open only the file for the task. Text is Persian; digits via `UiTheme.fa()`.
 | Cards tab | `screens/cards_screen.gd` |
 | Leaderboard tab | `screens/leaders_screen.gd` |
 | Clan tab | `screens/clan_screen.gd` |
-| Icon art (12 SVGs + `nav_bg.svg` + PNGs: Chest Cards Home Leaderboard Clan Nav_pill Coin Almas Heart On_star Off_star) | `assets/ui/icons/` |
+| Icon art (12 SVGs + `nav_bg.svg` + PNGs: Chest Cards Home Leaderboard Clan Nav_pill Coin Almas Heart On_star) | `assets/ui/icons/` |
 
 Tabs, left to right: shop (Chest.png), cards (Cards.png), home (Home.png), leaders (Leaderboard.png), clan (Clan.png). Default tab: home.
 SVG icon names: cup shop cards home crown clan chest bomb wild slow back lock (+ `nav_bg`, the nav bar background).
-PNG icon art: Coin (alias `coin`), Almas (alias `gem`), Heart (alias `heart`), On_star (alias `star`), Off_star (used only by `level_star.gd`).
+PNG icon art: Coin (alias `coin`), Almas (alias `gem`), Heart (alias `heart`), On_star (alias `star`; `level_star.gd` also makes the unlit star from it).
 
 ## Layout (`main_menu.gd`)
 `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + scrolling screen), `NavBar` ].
@@ -55,7 +55,7 @@ The menu is a CanvasLayer (layer 100) with an opaque gradient background, so it 
 - New look for all buttons / cards / background: only `ui_theme.gd`.
 - Nav bar look or animation speed: only the consts at the top of `nav_bar.gd`; nav bar background art: `assets/ui/icons/nav_bg.svg` (keep the top 18 viewBox units = the lip, the SVG is 256x192 px for a 128x96 viewBox).
 - Top strip icon size (all four the same): only `TopBar.ICON_PX`. Order: the order of the `_pill` / `HeartPill` calls in `TopBar._init()`.
-- Level star: if the lit points look off-centre, change `STAR_CENTER` in `level_star.gd`. The 5-level reward itself is not wired yet (the star only shows `(level - 1) % 5` lit points).
+- Level star: unlit colour = `OFF_DESATURATE` (0 real colours .. 1 grey) and `OFF_TINT` in `level_star.gd`; if the lit points look off-centre, change `STAR_CENTER`. The 5-level reward itself is not wired yet (the star only shows `(level - 1) % 5` lit points).
 - Hearts: the countdown and the +1 heart run inside `heart_pill.gd` for display only; nothing spends a heart when a level is lost and nothing is saved.
 - Real player data: replace `MenuData.get_data()`; screens do not parse anything themselves.
 - Make a button do something: connect it where it is built (e.g. the price button in `shop_screen.gd`); no button except Play and the tabs is wired yet.
@@ -63,5 +63,5 @@ The menu is a CanvasLayer (layer 100) with an opaque gradient background, so it 
 ## Notes
 - Written without running Godot: open the project once in the editor so the new `class_name`s and SVG/PNG imports are registered, then check the Output panel.
 - SVG icons are plain SVG (gradients + highlights + a darker offset layer for the 3D look), imported by Godot as textures.
-- The painted PNGs (nav icons, Coin, Almas, Heart, On_star, Off_star) are large and drawn small: in the Import dock turn **Mipmaps > Generate** on for them (they are drawn with `LINEAR_WITH_MIPMAPS`), otherwise they look jagged. `On_star.png` and `Off_star.png` must have the same size and the star in the same place.
+- The painted PNGs (nav icons, Coin, Almas, Heart, On_star) are large and drawn small: in the Import dock turn **Mipmaps > Generate** on for them (they are drawn with `LINEAR_WITH_MIPMAPS`), otherwise they look jagged.
 - Boxes use `StyleBoxFlat` (flat colour, thick bottom edge, shadow); only the full-screen backdrop is a gradient. Not ported from the prototype: the faint diamond pattern on the background.
