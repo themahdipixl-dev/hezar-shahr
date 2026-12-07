@@ -10,7 +10,7 @@ extends HBoxContainer
 const GAP := 12              ## space between capsules; bigger than PillBox.ICON_OUT_X so an icon never touches the capsule before it
 const ICON_PX := 36.0        ## size of all capsule icons (design units)
 const COIN_SCALE := 0.92     ## the coin icon is this fraction of ICON_PX (1.0 = same as the others)
-const PILL_FONT_SIZE := 14
+const PILL_FONT_SIZE := 18   ## size of the numbers in the capsules
 const LEVEL_RATIO := 1.0     ## width share of the level capsule (1.0 = an equal share)
 const COINS_RATIO := 1.0     ## width share of the coins capsule
 const GEMS_RATIO := 1.0      ## width share of the gems capsule

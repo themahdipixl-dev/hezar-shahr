@@ -1,24 +1,27 @@
 class_name HeartCard
 extends PanelContainer
 ## Hearts box that sits to the left of the golden ticket: a tall rectangle, top to bottom:
-## the heart icon (with the number of hearts left drawn on it), the time until the next heart (hidden while the hearts are full),
-## and a plus button (not wired yet).
+## the heart icon (with the number of hearts left drawn on it) and the time until the next heart (hidden while the hearts are full).
 ## The timer text sits in a Control holder of fixed height, so showing or hiding it never changes the box's size.
 ## Counts down and adds a heart by itself. Display only: it does not spend hearts on a lost level and saves nothing.
 ## The box fills the height of its row, so it is as tall as the golden ticket (see MainMenu._make_banner_row()).
+## Look: a navy rounded box with a thin darker bottom edge and a soft, wide drop shadow (see _style()).
 
-const ICON_PX := 34.0
-const COUNT_FONT_SIZE := 15
+const ICON_PX := 38.0
+const COUNT_FONT_SIZE := 16
 const COUNT_COLOR := Color.WHITE
 const COUNT_OUTLINE := Color("7a1020")   ## dark red outline of the number on the heart
 const COUNT_DY := -2.0                    ## moves the number up (negative) or down so it sits in the middle of the heart
-const TIMER_FONT_SIZE := 13
-const TIMER_H := 16.0                     ## fixed height of the timer line
-const PLUS_ART := "plus"                  ## assets/ui/icons/plus.svg
-const PLUS_PX := 12.0
-const GAP := 1                            ## space between icon, timer and plus
-const PAD := 4                            ## padding inside the box
-const EDGE := Color("1a2562")             ## darker bottom edge of the box
+const TIMER_FONT_SIZE := 14
+const TIMER_H := 18.0                     ## fixed height of the timer line
+const GAP := 1                            ## space between icon and timer
+const PAD := 5                            ## padding inside the box
+const RADIUS := 14
+const EDGE_H := 3                         ## thickness of the darker bottom edge
+const EDGE := Color("1a2562")             ## colour of the bottom edge
+const SHADOW_COLOR := Color(0.0, 0.0, 0.0, 0.28)
+const SHADOW_SIZE := 10                   ## bigger = softer and wider shadow
+const SHADOW_DY := 3.0                    ## shadow offset downwards
 
 var _count := 0
 var _max := 5
@@ -30,7 +33,7 @@ var _timer_label: Label
 
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_FILL
-	add_theme_stylebox_override("panel", UiTheme.box(UiTheme.NAVY, EDGE, 14, 2, PAD))
+	add_theme_stylebox_override("panel", _style())
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", GAP)
@@ -57,18 +60,6 @@ func _init() -> void:
 	holder.clip_contents = true
 	holder.add_child(_timer_label)
 	col.add_child(holder)
-
-	var t := UiIcons.tex(PLUS_ART)
-	if t != null:
-		var plus := TextureRect.new()
-		plus.texture = t
-		IconStyle.apply(plus)
-		plus.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		plus.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		plus.custom_minimum_size = Vector2(PLUS_PX, PLUS_PX)
-		plus.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(plus)
 	set_process(false)
 
 
@@ -101,3 +92,18 @@ func _refresh() -> void:
 
 func _two(n: int) -> String:
 	return UiTheme.fa(floori(n / 10.0)) + UiTheme.fa(n % 10)
+
+
+## Navy rounded box, thin darker bottom edge, one soft wide shadow (no hard shadow like UiTheme.box()).
+func _style() -> StyleBoxFlat:
+	var s := UiTheme.flat(UiTheme.NAVY, RADIUS)
+	s.border_width_bottom = EDGE_H
+	s.border_color = EDGE
+	s.content_margin_left = PAD
+	s.content_margin_right = PAD
+	s.content_margin_top = PAD
+	s.content_margin_bottom = PAD + EDGE_H
+	s.shadow_color = SHADOW_COLOR
+	s.shadow_size = SHADOW_SIZE
+	s.shadow_offset = Vector2(0.0, SHADOW_DY)
+	return s
