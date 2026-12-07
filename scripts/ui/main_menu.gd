@@ -12,7 +12,7 @@ extends CanvasLayer
 ## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + banner row + scrolling screen), NavBar ].
 ## The banner row is an HBox: `heart_card` (left, a tall box as high as the ticket) and the BattlePassBanner (right, the rest).
 ## Their widths are HEART_RATIO : BANNER_RATIO. A bigger BANNER_RATIO makes the ticket bigger (and taller), but keep
-## the heart box narrower than it is tall.
+## the heart box narrower than it is tall. BANNER_DOWN pushes the whole row a little lower (more space under the top bar).
 ## The NavBar is outside the margin, so it spans the full screen width and touches the bottom edge.
 
 signal play_pressed
@@ -25,6 +25,7 @@ const FADE := 0.22
 const BANNER_RATIO := 0.86
 const HEART_RATIO := 0.14
 const BANNER_GAP := 8
+const BANNER_DOWN := 4       ## extra space above the banner row (design units)
 
 var top := TopBar.new()
 var pass_banner := BattlePassBanner.new()
@@ -88,8 +89,10 @@ func close() -> void:
 	visible = false
 
 
-## Row under the top bar: the hearts box on the left, the golden ticket on the right.
-func _make_banner_row() -> HBoxContainer:
+## Row under the top bar: the hearts box on the left, the golden ticket on the right. Wrapped in a margin that adds BANNER_DOWN above it.
+func _make_banner_row() -> MarginContainer:
+	var holder := MarginContainer.new()
+	holder.add_theme_constant_override("margin_top", BANNER_DOWN)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", BANNER_GAP)
 	heart_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -99,7 +102,8 @@ func _make_banner_row() -> HBoxContainer:
 	pass_banner.size_flags_stretch_ratio = BANNER_RATIO
 	pass_banner.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(pass_banner)
-	return row
+	holder.add_child(row)
+	return holder
 
 
 func _fill_top_bar() -> void:
