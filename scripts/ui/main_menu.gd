@@ -1,6 +1,6 @@
 class_name MainMenu
 extends CanvasLayer
-## Full-screen main menu: TopBar + BattlePassBanner + one screen at a time + NavBar. Opaque, drawn over the game.
+## Full-screen main menu: TopBar + (HeartCard | BattlePassBanner) + one screen at a time + NavBar. Opaque, drawn over the game.
 ## Game calls build(), open(), close() and listens to `play_pressed`.
 ## Add a screen: make scripts/ui/screens/<x>_screen.gd, add it to NavBar.TABS and to _make().
 ##
@@ -10,8 +10,9 @@ extends CanvasLayer
 ## To make the whole menu bigger / smaller change DESIGN_W (smaller = bigger UI), not the screens.
 ##
 ## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + banner row + scrolling screen), NavBar ].
-## The banner row is an HBox: `heart_slot` (empty, left, ~21% of the width, reserved for the heart) and the
-## BattlePassBanner (right, ~79%).
+## The banner row is an HBox: `heart_card` (left, a tall box as high as the ticket) and the BattlePassBanner (right, the rest).
+## Their widths are HEART_RATIO : BANNER_RATIO. A bigger BANNER_RATIO makes the ticket bigger (and taller), but keep
+## the heart box narrower than it is tall.
 ## The NavBar is outside the margin, so it spans the full screen width and touches the bottom edge.
 
 signal play_pressed
@@ -21,13 +22,13 @@ const DESIGN_H := 760.0
 const MAX_SCALE := 3.0
 const IDS := ["shop", "cards", "home", "leaders", "clan"]
 const FADE := 0.22
-const BANNER_RATIO := 0.79
-const HEART_SLOT_RATIO := 0.21
+const BANNER_RATIO := 0.86
+const HEART_RATIO := 0.14
 const BANNER_GAP := 8
 
 var top := TopBar.new()
 var pass_banner := BattlePassBanner.new()
-var heart_slot := Control.new()
+var heart_card := HeartCard.new()
 var nav := NavBar.new()
 
 var _root: Control
@@ -87,13 +88,13 @@ func close() -> void:
 	visible = false
 
 
-## Row under the top bar: empty heart slot on the left, the golden ticket on the right.
+## Row under the top bar: the hearts box on the left, the golden ticket on the right.
 func _make_banner_row() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", BANNER_GAP)
-	heart_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heart_slot.size_flags_stretch_ratio = HEART_SLOT_RATIO
-	row.add_child(heart_slot)
+	heart_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heart_card.size_flags_stretch_ratio = HEART_RATIO
+	row.add_child(heart_card)
 	pass_banner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pass_banner.size_flags_stretch_ratio = BANNER_RATIO
 	pass_banner.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -105,7 +106,7 @@ func _fill_top_bar() -> void:
 	var p: Dictionary = MenuData.get_data().get("player", {})
 	top.set_values(int(p.get("level", 1)), int(p.get("coins", 0)), int(p.get("gems", 0)))
 	var h: Dictionary = p.get("hearts", {})
-	top.set_hearts(int(h.get("count", 5)), int(h.get("max", 5)), float(h.get("regen_sec", 1200)), float(h.get("next_in", 0)))
+	heart_card.set_hearts(int(h.get("count", 5)), int(h.get("max", 5)), float(h.get("regen_sec", 1200)), float(h.get("next_in", 0)))
 
 
 func _make(id: String) -> Control:
