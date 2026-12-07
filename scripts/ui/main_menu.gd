@@ -1,6 +1,6 @@
 class_name MainMenu
 extends CanvasLayer
-## Full-screen main menu: TopBar + (HeartCard | BattlePassBanner) + one screen at a time + NavBar. Opaque, drawn over the game.
+## Full-screen main menu: TopBar + (HeartCard | BattlePassBanner) + one screen at a time + Play button + NavBar. Opaque, drawn over the game.
 ## Game calls build(), open(), close() and listens to `play_pressed`.
 ## Add a screen: make scripts/ui/screens/<x>_screen.gd, add it to NavBar.TABS and to _make().
 ##
@@ -9,10 +9,11 @@ extends CanvasLayer
 ## content lives in `_root`, which _fit() scales up (about 1.67x) and resizes to match the screen.
 ## To make the whole menu bigger / smaller change DESIGN_W (smaller = bigger UI), not the screens.
 ##
-## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + banner row + scrolling screen), NavBar ].
+## Layout: `_root` > `outer` (VBox, no margins) > [ `_margin` (top bar + banner row + scrolling screen + Play button), NavBar ].
 ## The banner row is an HBox: `heart_card` (left, a tall box as high as the ticket) and the BattlePassBanner (right, the rest).
 ## Their widths are HEART_RATIO : BANNER_RATIO. A bigger BANNER_RATIO makes the ticket bigger (and taller), but keep
 ## the heart box narrower than it is tall. BANNER_DOWN pushes the whole row a little lower (more space under the top bar).
+## The Play button sits right above the NavBar, centred, on every tab (PLAY_W wide); it emits `play_pressed`.
 ## The NavBar is outside the margin, so it spans the full screen width and touches the bottom edge.
 
 signal play_pressed
@@ -26,6 +27,8 @@ const BANNER_RATIO := 0.86
 const HEART_RATIO := 0.14
 const BANNER_GAP := 8
 const BANNER_DOWN := 4       ## extra space above the banner row (design units)
+const PLAY_W := 240.0        ## width of the Play button (design units)
+const PLAY_FONT := 30
 
 var top := TopBar.new()
 var pass_banner := BattlePassBanner.new()
@@ -71,6 +74,7 @@ func build(parent: Node) -> void:
 		s.visible = false
 		holder.add_child(s)
 		_screens[id] = s
+	col.add_child(_make_play_button())
 	outer.add_child(nav)
 	nav.selected.connect(_show)
 	get_viewport().size_changed.connect(_fit)
@@ -104,6 +108,15 @@ func _make_banner_row() -> MarginContainer:
 	row.add_child(pass_banner)
 	holder.add_child(row)
 	return holder
+
+
+## Green Play button, centred right above the nav bar.
+func _make_play_button() -> Control:
+	var b := UiWidgets.button("بازی", "green", "", PLAY_FONT)
+	b.custom_minimum_size = Vector2(PLAY_W, 0.0)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(func() -> void: play_pressed.emit())
+	return b
 
 
 func _fill_top_bar() -> void:
