@@ -20,6 +20,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 | Wells at both path ends, start lid, ball shrink near the ends | `scripts/track_ends.gd` |
 | Ball colours and how one ball looks | `scripts/ball_style.gd` |
 | Background field image (zoom, cover, loading) | `scripts/field_background.gd` |
+| **Menu background** (full-screen painted image behind the whole main menu: which image, cover scaling, gradient fallback) | `scripts/ui/menu_background.gd` (image: `assets/ui/background/blue_puffy_scales.png`) |
 | In-game HUD: labels, ability button, card buttons, win/lose overlay | `scripts/hud.gd` |
 | Shooter cards (`Cards.list()`: id, name, desc, ability, color) | `scripts/cards.gd` |
 | Level data (add/edit levels, layouts, difficulty curve) | `data/levels/<chapter>.json` |
@@ -35,7 +36,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 
 Abilities: `bomb | wild | slow | rewind`. Ball colour ids: `0..5` palette, `-1` wild, `-2` bomb.
 Open only the file for the task; most are 1-6KB. `board.gd` has no drawing/UI, `board_renderer.gd` and `hud.gd` have no rules.
-Menu quick map (details in `scripts/ui/README.md`): look/colours -> `ui_theme.gd`; top strip (level, hearts, coins, gems) -> `top_bar.gd`; golden ticket banner under the top strip -> `battle_pass_banner.gd`; one capsule (layout, icon sticking out of it) -> `pill_box.gd`; capsule background (SVG) -> `pill_style.gd` + `assets/ui/icons/pill_bg.svg`; star icon (5 points = 5 levels) -> `level_star.gd`; hearts capsule + regen timer -> `heart_pill.gd`; one tab -> `scripts/ui/screens/<tab>_screen.gd`; tab order/icons -> `nav_bar.gd`.
+Menu quick map (details in `scripts/ui/README.md`): look/colours -> `ui_theme.gd`; background image -> `menu_background.gd`; top strip (level, hearts, coins, gems) -> `top_bar.gd`; golden ticket banner under the top strip -> `battle_pass_banner.gd`; one capsule (layout, icon sticking out of it) -> `pill_box.gd`; capsule background (SVG) -> `pill_style.gd` + `assets/ui/icons/pill_bg.svg`; star icon (5 points = 5 levels) -> `level_star.gd`; hearts capsule + regen timer -> `heart_pill.gd`; one tab -> `scripts/ui/screens/<tab>_screen.gd`; tab order/icons -> `nav_bar.gd`.
 
 ## Level data (chapter -> layout -> level)
 One JSON per chapter (city): `data/levels/tehran.json`.
@@ -100,6 +101,8 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - Menu icons: `assets/ui/icons/*.svg` and painted `*.png` (see above). Safe to open, but only when changing an icon.
 - Menu banners: `assets/ui/banners/golden_ticket_frame.webp` (1024x386, transparent; the progress slot is a transparent hole), loaded by `battle_pass_banner.gd`.
   In the Import dock turn **Mipmaps > Generate** on for it (it is drawn smaller than 1024 px wide). A new banner image goes in the same folder.
+- Menu background: `assets/ui/background/blue_puffy_scales.png` (1500x2000, painted blue scales), loaded by `menu_background.gd` and scaled to cover the screen (falls back to the `UiTheme.backdrop()` gradient if it is missing).
+  In the Import dock turn **Mipmaps > Generate** on for it (it is drawn smaller than its size). A new background image goes in the same folder, then change `MenuBackground.ART`.
 - Placeholder visuals to swap for art: `ball_style.gd` (balls), `board_renderer.gd` (lane, shooter, effects), `hud.gd` (buttons/overlay).
 - Font: Lalezar (one weight), `assets/ui/fonts/Lalezar-Regular.ttf`. It is the project default font (`project.godot`, `gui/theme/custom_font`), so `hud.gd` and every Label/Button get it; `ui_theme.gd` and `hz_theme.gd` also load it by path.
 
@@ -108,12 +111,12 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - User-facing strings are Persian. Keep them as-is, do not translate or "fix" them. (The dev tools in `tools/` use English labels.)
 - Colors are hex strings: `Color("RRGGBB")` in code, `"RRGGBB"` in JSON.
 - Data (levels, cards, menu demo content) lives in `data/` and `cards.gd`, not in code files that run the game.
-- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; menu: MainMenu, TopBar, BattlePassBanner, PillBox, LevelStar, HeartPill, NavBar,
+- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; menu: MainMenu, MenuBackground, TopBar, BattlePassBanner, PillBox, LevelStar, HeartPill, NavBar,
   HomeScreen, ShopScreen, CardsScreen, LeadersScreen, ClanScreen, UiTheme, PillStyle, UiWidgets, UiIcons, MenuData; UI prototype: HzMenu, HzTopBar, HzNav,
   HzScreens, HzTheme, HzBox, HzButton, HzWidgets, HzBackground, HzIcons; tools: LevelPanel, ChapterEdit, UiKit).
   Avoid circular dependencies between them: Board -> BallStyle/Track; BoardRenderer -> Board/Track/BallStyle/FieldBackground;
   LevelData -> BallStyle; ChapterEdit -> LevelData/FieldBackground; LevelPanel -> UiKit/ChapterEdit/LevelData/BallStyle;
-  MainMenu -> TopBar/BattlePassBanner/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; UiTheme -> PillStyle -> UiIcons; TopBar -> PillBox/LevelStar/HeartPill -> UiWidgets/UiTheme/UiIcons; HeartPill -> PillBox -> UiTheme; BattlePassBanner -> UiWidgets/UiTheme; screens read data only through MenuData;
+  MainMenu -> MenuBackground -> UiTheme; MainMenu -> TopBar/BattlePassBanner/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; UiTheme -> PillStyle -> UiIcons; TopBar -> PillBox/LevelStar/HeartPill -> UiWidgets/UiTheme/UiIcons; HeartPill -> PillBox -> UiTheme; BattlePassBanner -> UiWidgets/UiTheme; screens read data only through MenuData;
   HzMenu -> HzTopBar/HzNav/HzScreens -> HzButton/HzWidgets -> HzTheme/HzBox/HzIcons (HzBackground is used by HzMenu only);
   game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/, nothing in scripts/ui/ depends on Board/Hud,
   nothing in scripts/ui_proto/ depends on anything outside it.
