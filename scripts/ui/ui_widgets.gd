@@ -71,13 +71,17 @@ static func price_text(item: Dictionary) -> String:
 
 
 ## Card with icon on top, title under it and an optional extra control (button, bar...).
-static func tile(icon_name: String, title_text: String, extra: Control = null, icon_px := 60.0) -> PanelContainer:
+## With `art_name` set, the top is the card picture (CardArt, `icon_px` = its width) instead of the icon.
+static func tile(icon_name: String, title_text: String, extra: Control = null, icon_px := 60.0, art_name := "") -> PanelContainer:
 	var p := panel(UiTheme.card())
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	p.add_child(v)
-	v.add_child(icon(icon_name, icon_px))
+	if art_name != "":
+		v.add_child(CardArt.make(art_name, icon_px))
+	else:
+		v.add_child(icon(icon_name, icon_px))
 	v.add_child(label(title_text, 14))
 	if extra != null:
 		v.add_child(extra)

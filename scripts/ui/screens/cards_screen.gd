@@ -1,6 +1,11 @@
 class_name CardsScreen
 extends VBoxContainer
 ## Cards tab: grid of shooter cards with level progress; locked ones are dimmed.
+## A card with an `art` key in the data shows its painted card picture (CardArt) instead of an icon.
+
+const ICON_PX := 64.0
+## Width of a card picture; its height follows the frame's aspect ratio.
+const ART_PX := 100.0
 
 
 func _init() -> void:
@@ -18,12 +23,14 @@ func _grid(list: Array) -> Control:
 	for raw in list:
 		var item: Dictionary = raw
 		var locked := bool(item.get("locked", false))
+		var art := str(item.get("art", ""))
 		var extra: Control
 		if locked:
 			extra = UiWidgets.label("به‌زودی", 12)
 		else:
 			extra = UiWidgets.progress(float(item.get("progress", 0.0)))
-		var t := UiWidgets.tile(str(item.get("icon", "")), str(item.get("name", "")), extra, 64.0)
+		var px := ART_PX if art != "" else ICON_PX
+		var t := UiWidgets.tile(str(item.get("icon", "")), str(item.get("name", "")), extra, px, art)
 		if locked:
 			t.modulate = Color(1, 1, 1, 0.7)
 		g.add_child(t)
