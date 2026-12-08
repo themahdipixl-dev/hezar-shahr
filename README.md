@@ -25,11 +25,13 @@ The main scene is `scenes/main.tscn`, which runs `scripts/game.gd`.
 - `scripts/cards.gd`: shooter cards and their abilities
 - `scripts/level_data.gd`: loads level JSON, applies the difficulty curve, generates paths
 - `scripts/ui/`: main menu (shop / cards / home / leaderboard / clan tabs, bottom nav bar); start with `scripts/ui/README.md`
+- `scripts/ui/menu_background.gd`: the full-screen background image of the main menu
 - `scripts/ui_proto/`: pixel-exact port of the HTML menu prototype (`Hz*` classes), preview only, not used by the game yet; start with `scripts/ui_proto/README.md`
 - `scenes/ui_proto.tscn`: preview scene for `scripts/ui_proto/` (run with F6)
 - `data/levels/`: one JSON per chapter (city): layouts (path shapes), levels and the difficulty curve
 - `tools/path_editor.tscn`: dev tool to draw hand-made paths on the art (run with F6)
 - `assets/fields/`: level background images (`Tehran_field.webp`)
+- `assets/ui/background/`: main menu background image (`blue_puffy_scales.png`, used by `scripts/ui/menu_background.gd`)
 - `assets/ui/fonts/`: the game font, Lalezar (`Lalezar-Regular.ttf`, set as the project default font)
 - `assets/ui/banners/`: big painted menu banners (`golden_ticket_frame.webp`, the golden ticket, used by `scripts/ui/battle_pass_banner.gd`)
 

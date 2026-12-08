@@ -48,7 +48,7 @@ func build(parent: Node) -> void:
 	layer = 100
 	visible = false
 	parent.add_child(self)
-	add_child(UiTheme.backdrop())
+	add_child(MenuBackground.make())
 	_root = Control.new()
 	add_child(_root)
 	var outer := VBoxContainer.new()
