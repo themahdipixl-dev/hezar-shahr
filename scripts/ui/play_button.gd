@@ -11,7 +11,7 @@ const ART_W := 250.0                  ## painted button width (design units); it
 const ART_SINK := 4.0                 ## how far the painted button sinks when pressed
 const ART_PRESSED_TINT := Color(0.86, 0.86, 0.86)   ## painted button colour while pressed (darker)
 
-const LABEL := "بازی"
+const LABEL := "مرحله 1"
 const FONT_SIZE := 32
 const SIZE := Vector2(250.0, 66.0)    ## code-drawn fallback only: whole button including the bottom plate (design units)
 const RADIUS := 24
