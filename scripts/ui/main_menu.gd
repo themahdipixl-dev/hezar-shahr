@@ -13,7 +13,8 @@ extends CanvasLayer
 ## The banner row is an HBox: `heart_card` (left, a tall box as high as the ticket) and the BattlePassBanner (right, the rest).
 ## Their widths are HEART_RATIO : BANNER_RATIO. A bigger BANNER_RATIO makes the ticket bigger (and taller), but keep
 ## the heart box narrower than it is tall. BANNER_DOWN pushes the whole row a little lower (more space under the top bar).
-## The Play button sits right above the NavBar, centred, on every tab (PLAY_W wide); it emits `play_pressed`.
+## The Play button (`PlayButton`, stylized 3D) sits above the NavBar, centred, on every tab, lifted PLAY_LIFT units off the nav bar;
+## it emits `play_pressed`. Its look and size are in `play_button.gd`.
 ## The NavBar is outside the margin, so it spans the full screen width and touches the bottom edge.
 ## The scrolling screen's holder fills the free height, so a screen can centre its content vertically (home tab).
 
@@ -28,8 +29,7 @@ const BANNER_RATIO := 0.86
 const HEART_RATIO := 0.14
 const BANNER_GAP := 8
 const BANNER_DOWN := 4       ## extra space above the banner row (design units)
-const PLAY_W := 240.0        ## width of the Play button (design units)
-const PLAY_FONT := 30
+const PLAY_LIFT := 28.0      ## space under the Play button, above the NavBar (design units); bigger = button sits higher
 
 var top := TopBar.new()
 var pass_banner := BattlePassBanner.new()
@@ -112,13 +112,14 @@ func _make_banner_row() -> MarginContainer:
 	return holder
 
 
-## Green Play button, centred right above the nav bar.
+## Stylized 3D Play button (PlayButton), centred, with PLAY_LIFT of empty space under it so it sits higher above the nav bar.
 func _make_play_button() -> Control:
-	var b := UiWidgets.button("بازی", "green", "", PLAY_FONT)
-	b.custom_minimum_size = Vector2(PLAY_W, 0.0)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var holder := MarginContainer.new()
+	holder.add_theme_constant_override("margin_bottom", int(PLAY_LIFT))
+	var b := PlayButton.new()
 	b.pressed.connect(func() -> void: play_pressed.emit())
-	return b
+	holder.add_child(b)
+	return holder
 
 
 func _fill_top_bar() -> void:
