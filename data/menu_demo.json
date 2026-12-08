@@ -1,6 +1,6 @@
 {
 	"player": {"level": 7, "trophies": 1240, "coins": 3450, "gems": 120, "hearts": {"count": 3, "max": 5, "regen_sec": 1200, "next_in": 754}},
-	"season": {"label": "فصل ۱", "title": "تهران"},
+	"season": {"label": "فصل ۱", "title": "تهران", "city": "tehran"},
 	"progress": {"levels": 5, "current": 3},
 	"battle_pass": {"title": "بلیت طلایی", "done": 12, "total": 30, "time_left": "۱۹ ساعت"},
 	"chests": [
