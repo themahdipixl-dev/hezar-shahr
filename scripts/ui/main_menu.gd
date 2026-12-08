@@ -29,7 +29,7 @@ const BANNER_RATIO := 0.86
 const HEART_RATIO := 0.14
 const BANNER_GAP := 8
 const BANNER_DOWN := 4       ## extra space above the banner row (design units)
-const PLAY_LIFT := 28.0      ## space under the Play button, above the NavBar (design units); bigger = button sits higher
+const PLAY_LIFT := 48.0      ## space under the Play button, above the NavBar (design units); bigger = button sits higher
 
 var top := TopBar.new()
 var pass_banner := BattlePassBanner.new()
