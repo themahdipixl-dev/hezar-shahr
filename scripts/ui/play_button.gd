@@ -3,10 +3,10 @@ extends Button
 ## The big green Play button of the main menu. If the painted image `ART_PATH` exists it is used as the button body
 ## (the label and play triangle are drawn on top of it); if not, a stylized 3D key is drawn in code instead:
 ## dark outline, thick darker bottom plate, glossy face (light top band + soft shade at the bottom).
-## It sinks when pressed and breathes slowly while idle. It is a normal Button; MainMenu connects `pressed`.
+## It sinks when pressed and does not move while idle. It is a normal Button; MainMenu connects `pressed`.
 ## No game logic and no placement (MainMenu decides where it sits).
 
-const ART_PATH := "res://assets/ui/buttons/play_button.png"   ## painted body, 640x206 transparent PNG
+const ART_PATH := "res://assets/ui/icons/play_button.png"   ## painted body, 640x206 transparent PNG
 const ART_W := 250.0                  ## painted button width (design units); its height follows the image's aspect ratio
 const ART_SINK := 4.0                 ## how far the painted button sinks when pressed
 const ART_PRESSED_TINT := Color(0.86, 0.86, 0.86)   ## painted button colour while pressed (darker)
@@ -24,8 +24,6 @@ const SHADE_FRAC := 0.30              ## bottom shade band height as a fraction 
 const ICON_SIZE := 28.0               ## play triangle height
 const ICON_GAP := 12.0                ## space between triangle and label
 const TEXT_OUTLINE := 6               ## label outline thickness in pixels
-const PULSE := 0.035                  ## idle breathing: how much bigger it grows (0 = off)
-const PULSE_TIME := 1.1               ## seconds for one grow or shrink
 
 const FACE_COLOR := Color("3fd96d")
 const PLATE_COLOR := Color("146b2d")
@@ -51,13 +49,6 @@ func _init() -> void:
 		add_theme_stylebox_override(s, StyleBoxEmpty.new())
 	_load_art()
 	_build_styles()
-	resized.connect(_center_pivot)
-
-
-func _ready() -> void:
-	_center_pivot()
-	if PULSE > 0.0:
-		_start_pulse()
 
 
 func _draw() -> void:
@@ -160,14 +151,3 @@ func _draw_triangle(x: float, cy: float) -> void:
 	ring.append(pts[0])
 	draw_polyline(ring, OUTLINE_COLOR, TEXT_OUTLINE, true)
 	draw_colored_polygon(pts, TEXT_COLOR)
-
-
-func _center_pivot() -> void:
-	pivot_offset = size * 0.5
-
-
-func _start_pulse() -> void:
-	var big := Vector2.ONE * (1.0 + PULSE)
-	var t := create_tween().set_loops()
-	t.tween_property(self, "scale", big, PULSE_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_property(self, "scale", Vector2.ONE, PULSE_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
