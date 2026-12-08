@@ -17,23 +17,23 @@ uniform float ratio = 1.5;
 uniform vec2 shift = vec2(0.07, 0.015);
 uniform float blur = 0.05;
 uniform vec4 tint : source_color = vec4(0.04, 0.07, 0.22, 0.32);
-float cover(vec2 uv) {
-	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-		return 0.0;
-	}
-	return texture(TEXTURE, uv).a;
-}
 void fragment() {
 	vec2 uv = (UV - 0.5) * ratio + 0.5 + shift;
-	float a = cover(uv) * 2.0;
-	float w = 2.0;
-	for (int ring = 1; ring <= 3; ring++) {
-		float r = blur * float(ring) / 3.0;
-		for (int i = 0; i < 12; i++) {
-			float ang = float(i) * 0.5236;
-			a += cover(uv + vec2(cos(ang), sin(ang)) * r);
-			w += 1.0;
+	float a = 0.0;
+	float w = 0.0;
+	for (int k = 0; k < 37; k++) {
+		vec2 o = vec2(0.0);
+		float wt = 2.0;
+		if (k > 0) {
+			int j = k - 1;
+			float ang = float(j % 12) * 0.5236;
+			o = vec2(cos(ang), sin(ang)) * blur * float(j / 12 + 1) / 3.0;
+			wt = 1.0;
 		}
+		vec2 p = uv + o;
+		float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
+		a += texture(TEXTURE, p).a * inside * wt;
+		w += wt;
 	}
 	COLOR = vec4(tint.rgb, tint.a * a / w);
 }

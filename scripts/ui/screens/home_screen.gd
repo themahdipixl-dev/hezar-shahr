@@ -3,6 +3,7 @@ extends VBoxContainer
 ## Home tab: the city diorama in the middle (`HomeDiorama`, city from `season.city` in `data/menu_demo.json`).
 ## The `play_pressed` signal is kept because MainMenu connects to it; nothing emits it until a Play button is added again.
 
+@warning_ignore("unused_signal")
 signal play_pressed
 
 const DEFAULT_CITY := "tehran"
