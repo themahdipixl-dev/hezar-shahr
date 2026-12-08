@@ -27,6 +27,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 | Level JSON loader, difficulty curve, path generators | `scripts/level_data.gd` |
 | **Main menu** (shop / cards / home / leaderboard / clan tabs): anything | `scripts/ui/README.md` first (it has its own file map), then only the one file |
 | **Golden ticket banner** (بلیت طلایی, battle pass, painted ticket image under the top strip): where title / bar / icon sit on the image, colours, font sizes | `scripts/ui/battle_pass_banner.gd` (image: `assets/ui/banners/golden_ticket_frame.webp`) |
+| **Card picture** (painted character art cropped under the gold card frame, shown in the Cards tab tiles): frame opening position, art folder, file extension | `scripts/ui/card_art.gd` (images: `assets/ui/cards/card_frame.png`, `assets/ui/cards/<card id>.webp`; a card gets its picture from the `art` key in `data/menu_demo.json`) |
 | **UI prototype** (exact port of the HTML menu, `Hz*` classes, preview only): anything | `scripts/ui_proto/README.md` first (it has its own file map), then only the one file |
 | Menu demo content (names, prices, trophies, chests, hearts, battle pass numbers) | `data/menu_demo.json` |
 | Level editor canvas (draw path, switch levels, save) | `tools/path_editor.gd` |
@@ -36,7 +37,7 @@ Each season is an Iranian city. Season 1 = Tehran (5 levels).
 
 Abilities: `bomb | wild | slow | rewind`. Ball colour ids: `0..5` palette, `-1` wild, `-2` bomb.
 Open only the file for the task; most are 1-6KB. `board.gd` has no drawing/UI, `board_renderer.gd` and `hud.gd` have no rules.
-Menu quick map (details in `scripts/ui/README.md`): look/colours -> `ui_theme.gd`; background image -> `menu_background.gd`; top strip (level, hearts, coins, gems) -> `top_bar.gd`; golden ticket banner under the top strip -> `battle_pass_banner.gd`; one capsule (layout, icon sticking out of it) -> `pill_box.gd`; capsule background (SVG) -> `pill_style.gd` + `assets/ui/icons/pill_bg.svg`; star icon (5 points = 5 levels) -> `level_star.gd`; hearts capsule + regen timer -> `heart_pill.gd`; one tab -> `scripts/ui/screens/<tab>_screen.gd`; tab order/icons -> `nav_bar.gd`.
+Menu quick map (details in `scripts/ui/README.md`): look/colours -> `ui_theme.gd`; background image -> `menu_background.gd`; top strip (level, hearts, coins, gems) -> `top_bar.gd`; golden ticket banner under the top strip -> `battle_pass_banner.gd`; card picture (art + gold frame) -> `card_art.gd`; one capsule (layout, icon sticking out of it) -> `pill_box.gd`; capsule background (SVG) -> `pill_style.gd` + `assets/ui/icons/pill_bg.svg`; star icon (5 points = 5 levels) -> `level_star.gd`; hearts capsule + regen timer -> `heart_pill.gd`; one tab -> `scripts/ui/screens/<tab>_screen.gd`; tab order/icons -> `nav_bar.gd`.
 
 ## Level data (chapter -> layout -> level)
 One JSON per chapter (city): `data/levels/tehran.json`.
@@ -78,6 +79,7 @@ Style: chunky "3D" boxes (flat face + thick darker bottom edge) and stylized ico
 - All content comes from `data/menu_demo.json` through `MenuData.get_data()` (demo values; swap this one function for real player data).
 - Top strip: four capsules (`PillBox`) with a stylized 3D SVG background (`pill_bg.svg`, drawn by `PillStyle`, same look as the bottom nav bar). Each icon is big and sits on the capsule's left end, sticking out of its top, bottom and left edges: level (5-point star, one point lights per level, so 5 levels = one reward), hearts (the number of hearts left is drawn on the heart icon; the 20 minute countdown per heart is the text in the middle of the capsule), coins, gems. Art: `On_star.png` (the unlit star is made from it by a shader), `Heart.png`, `Coin.png`, `Almas.png`.
 - Golden ticket banner ("بلیت طلایی", battle pass): a painted gold ticket image right under the top strip, shown on every tab. Built by `BattlePassBanner` (`battle_pass_banner.gd`) from `assets/ui/banners/golden_ticket_frame.webp`: crown icon in the octagon on the left, the title ("بلیت طلایی") on the title plate on top, a slim progress bar `done/total` with the time left at its right end (the bar is drawn under the image and shows through a transparent hole in it), purple ribbon with a star on the right (part of the image). Every part is placed with fractions of the image (`TITLE_RECT`, `BAR_RECT`, `ICON_RECT`) and the banner keeps the image's aspect ratio. Numbers from the `battle_pass` key of `data/menu_demo.json` (missing key = hidden). Display only.
+- Card pictures: in the Cards tab a card whose entry in `data/menu_demo.json` has an `art` key (e.g. `"art": "rostam"`) shows its painted picture inside the gold frame instead of an icon. Built by `CardArt` (`card_art.gd`) from `assets/ui/cards/card_frame.png` (676x940, transparent, opening at 68,71 size 540x799) and `assets/ui/cards/<art>.webp` (896x1200, cropped to fill the opening, drawn under the frame). `UiWidgets.tile()` takes the `art_name` parameter; `CardsScreen` sets the picture width (`ART_PX`). Cards without `art` keep their icon. Display only.
 - Icons: `assets/ui/icons/<n>.svg` (12 small text SVGs, 64x64 viewBox). Names: cup shop cards home crown clan chest bomb wild slow back lock.
   Painted PNGs: `Coin.png`, `Almas.png`, `Heart.png`, `On_star.png` plus the nav icons. The short names `coin`, `gem`, `star`, `heart` still work everywhere (`UiIcons.ALIASES` points them at the PNGs).
 - Not wired yet: shop / clan / card buttons do nothing, chests do not open, the 5-level star reward is only drawn (nothing is given), the golden ticket has no rewards or buying and its time is plain text, hearts are not spent on a lost level, coins/gems/hearts are demo numbers, no progress saving.
@@ -101,6 +103,9 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - Menu icons: `assets/ui/icons/*.svg` and painted `*.png` (see above). Safe to open, but only when changing an icon.
 - Menu banners: `assets/ui/banners/golden_ticket_frame.webp` (1024x386, transparent; the progress slot is a transparent hole), loaded by `battle_pass_banner.gd`.
   In the Import dock turn **Mipmaps > Generate** on for it (it is drawn smaller than 1024 px wide). A new banner image goes in the same folder.
+- Card pictures: `assets/ui/cards/card_frame.png` (676x940, transparent gold frame) and one `assets/ui/cards/<card id>.webp` per card (896x1200 painted face-focused portrait; `rostam.webp` exists), loaded by `card_art.gd`.
+  In the Import dock turn **Mipmaps > Generate** on for them (they are drawn much smaller). A new card picture goes in the same folder, then add `"art": "<name>"` to that card in `data/menu_demo.json`.
+  If the frame image is replaced by one with a different size or opening, update `FRAME_SIZE` and `HOLE_PX` in `card_art.gd`.
 - Menu background: `assets/ui/background/blue_puffy_scales.png` (1500x2000, painted blue scales), loaded by `menu_background.gd` and scaled to cover the screen (falls back to the `UiTheme.backdrop()` gradient if it is missing).
   In the Import dock turn **Mipmaps > Generate** on for it (it is drawn smaller than its size). A new background image goes in the same folder, then change `MenuBackground.ART`.
 - Placeholder visuals to swap for art: `ball_style.gd` (balls), `board_renderer.gd` (lane, shooter, effects), `hud.gd` (buttons/overlay).
@@ -111,12 +116,12 @@ Art is being made and will progressively replace the code-drawn placeholders.
 - User-facing strings are Persian. Keep them as-is, do not translate or "fix" them. (The dev tools in `tools/` use English labels.)
 - Colors are hex strings: `Color("RRGGBB")` in code, `"RRGGBB"` in JSON.
 - Data (levels, cards, menu demo content) lives in `data/` and `cards.gd`, not in code files that run the game.
-- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; menu: MainMenu, MenuBackground, TopBar, BattlePassBanner, PillBox, LevelStar, HeartPill, NavBar,
+- Scripts use `class_name` (Board, Track, BoardRenderer, BallStyle, FieldBackground, Hud, Cards, LevelData; menu: MainMenu, MenuBackground, TopBar, BattlePassBanner, CardArt, PillBox, LevelStar, HeartPill, NavBar,
   HomeScreen, ShopScreen, CardsScreen, LeadersScreen, ClanScreen, UiTheme, PillStyle, UiWidgets, UiIcons, MenuData; UI prototype: HzMenu, HzTopBar, HzNav,
   HzScreens, HzTheme, HzBox, HzButton, HzWidgets, HzBackground, HzIcons; tools: LevelPanel, ChapterEdit, UiKit).
   Avoid circular dependencies between them: Board -> BallStyle/Track; BoardRenderer -> Board/Track/BallStyle/FieldBackground;
   LevelData -> BallStyle; ChapterEdit -> LevelData/FieldBackground; LevelPanel -> UiKit/ChapterEdit/LevelData/BallStyle;
-  MainMenu -> MenuBackground -> UiTheme; MainMenu -> TopBar/BattlePassBanner/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; UiTheme -> PillStyle -> UiIcons; TopBar -> PillBox/LevelStar/HeartPill -> UiWidgets/UiTheme/UiIcons; HeartPill -> PillBox -> UiTheme; BattlePassBanner -> UiWidgets/UiTheme; screens read data only through MenuData;
+  MainMenu -> MenuBackground -> UiTheme; MainMenu -> TopBar/BattlePassBanner/NavBar/screens -> UiWidgets -> UiTheme/UiIcons; UiWidgets -> CardArt (CardArt depends on nothing); UiTheme -> PillStyle -> UiIcons; TopBar -> PillBox/LevelStar/HeartPill -> UiWidgets/UiTheme/UiIcons; HeartPill -> PillBox -> UiTheme; BattlePassBanner -> UiWidgets/UiTheme; screens read data only through MenuData;
   HzMenu -> HzTopBar/HzNav/HzScreens -> HzButton/HzWidgets -> HzTheme/HzBox/HzIcons (HzBackground is used by HzMenu only);
   game.gd and tools/path_editor.gd -> everything; nothing in the game depends on tools/, nothing in scripts/ui/ depends on Board/Hud,
   nothing in scripts/ui_proto/ depends on anything outside it.
