@@ -1,7 +1,7 @@
 class_name PlayButton
 extends Button
 ## The big green Play button of the main menu. If the painted image `ART_PATH` exists it is used as the button body
-## (the label and play triangle are drawn on top of it); if not, a stylized 3D key is drawn in code instead:
+## (the label is drawn on top of it); if not, a stylized 3D key is drawn in code instead:
 ## dark outline, thick darker bottom plate, glossy face (light top band + soft shade at the bottom).
 ## It sinks when pressed and does not move while idle. It is a normal Button; MainMenu connects `pressed`.
 ## No game logic and no placement (MainMenu decides where it sits).
@@ -21,8 +21,6 @@ const OUTLINE := 3                    ## dark outline around plate and face
 const BAND_PAD := 3.0                 ## gap between the face outline and the gloss / shade bands
 const GLOSS_FRAC := 0.46              ## gloss band height as a fraction of the face
 const SHADE_FRAC := 0.30              ## bottom shade band height as a fraction of the face
-const ICON_SIZE := 28.0               ## play triangle height
-const ICON_GAP := 12.0                ## space between triangle and label
 const TEXT_OUTLINE := 6               ## label outline thickness in pixels
 
 const FACE_COLOR := Color("3fd96d")
@@ -59,7 +57,7 @@ func _draw() -> void:
 		_draw_code_button(down)
 
 
-## Painted body, sunk by ART_SINK and darkened while pressed; label and triangle on top.
+## Painted body, sunk by ART_SINK and darkened while pressed; label on top.
 func _draw_art(down: bool) -> void:
 	var body_h := size.y - ART_SINK
 	var y := ART_SINK if down else 0.0
@@ -122,32 +120,16 @@ func _make_box(color: Color, radius: int) -> StyleBoxFlat:
 	return s
 
 
-## Play triangle + label, centred together on the face.
+## Label, centred on the face.
 func _draw_content(w: float, y: float, body_h: float) -> void:
 	var font: Font = UiTheme.font()
 	if font == null:
 		font = ThemeDB.fallback_font
 	var text_w := font.get_string_size(LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var x0 := (w - (ICON_SIZE + ICON_GAP + text_w)) * 0.5
+	var x0 := (w - text_w) * 0.5
 	var cy := y + body_h * 0.5
-	_draw_triangle(x0, cy)
 	var base := cy + (font.get_ascent(FONT_SIZE) - font.get_descent(FONT_SIZE)) * 0.5
-	var pos := Vector2(x0 + ICON_SIZE + ICON_GAP, base)
+	var pos := Vector2(x0, base)
 	draw_string(font, pos + Vector2(0.0, 3.0), LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT_SHADOW)
 	draw_string_outline(font, pos, LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT_OUTLINE, OUTLINE_COLOR)
 	draw_string(font, pos, LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT_COLOR)
-
-
-## Cream triangle with a dark outline and a soft shadow, left edge at x, vertically centred on cy.
-func _draw_triangle(x: float, cy: float) -> void:
-	var half := ICON_SIZE * 0.5
-	var pts := PackedVector2Array([
-		Vector2(x, cy - half), Vector2(x, cy + half), Vector2(x + ICON_SIZE * 0.9, cy)])
-	var shadow := PackedVector2Array()
-	for p in pts:
-		shadow.append(p + Vector2(0.0, 3.0))
-	draw_colored_polygon(shadow, TEXT_SHADOW)
-	var ring := pts.duplicate()
-	ring.append(pts[0])
-	draw_polyline(ring, OUTLINE_COLOR, TEXT_OUTLINE, true)
-	draw_colored_polygon(pts, TEXT_COLOR)

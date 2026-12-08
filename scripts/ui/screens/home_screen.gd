@@ -7,7 +7,7 @@ extends VBoxContainer
 signal play_pressed
 
 const DEFAULT_CITY := "tehran"
-const LIFT := 50.0    ## how far the diorama sits above the exact middle (design units); bigger = higher
+const LIFT := 30.0    ## how far the diorama sits above the exact middle (design units); bigger = higher
 
 
 func _init() -> void:
