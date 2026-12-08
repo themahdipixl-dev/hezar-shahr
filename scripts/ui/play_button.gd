@@ -1,13 +1,19 @@
 class_name PlayButton
 extends Button
-## The big green Play button of the main menu, drawn in code as a stylized 3D key: dark outline, thick darker bottom plate,
-## glossy face (light top band + soft shade at the bottom), a play triangle and the label.
+## The big green Play button of the main menu. If the painted image `ART_PATH` exists it is used as the button body
+## (the label and play triangle are drawn on top of it); if not, a stylized 3D key is drawn in code instead:
+## dark outline, thick darker bottom plate, glossy face (light top band + soft shade at the bottom).
 ## It sinks when pressed and breathes slowly while idle. It is a normal Button; MainMenu connects `pressed`.
-## No game logic and no sizes of its own placement (MainMenu decides where it sits).
+## No game logic and no placement (MainMenu decides where it sits).
+
+const ART_PATH := "res://assets/ui/buttons/play_button.png"   ## painted body, 640x206 transparent PNG
+const ART_W := 250.0                  ## painted button width (design units); its height follows the image's aspect ratio
+const ART_SINK := 4.0                 ## how far the painted button sinks when pressed
+const ART_PRESSED_TINT := Color(0.86, 0.86, 0.86)   ## painted button colour while pressed (darker)
 
 const LABEL := "بازی"
 const FONT_SIZE := 32
-const SIZE := Vector2(250.0, 66.0)    ## whole button including the bottom plate (design units)
+const SIZE := Vector2(250.0, 66.0)    ## code-drawn fallback only: whole button including the bottom plate (design units)
 const RADIUS := 24
 const EDGE := 10.0                    ## visible thickness of the bottom plate
 const SINK := 7.0                     ## how far the face sinks when pressed
@@ -29,6 +35,7 @@ const SHADE_COLOR := Color(0.0, 0.35, 0.1, 0.22)
 const TEXT_COLOR := Color("fff4d6")
 const TEXT_SHADOW := Color(0.0, 0.0, 0.0, 0.35)
 
+var _art: Texture2D
 var _plate: StyleBoxFlat
 var _face: StyleBoxFlat
 var _gloss: StyleBoxFlat
@@ -42,6 +49,7 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	for s in ["normal", "hover", "pressed", "focus", "disabled"]:
 		add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	_load_art()
 	_build_styles()
 	resized.connect(_center_pivot)
 
@@ -53,9 +61,25 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	var down := get_draw_mode() in [DRAW_PRESSED, DRAW_HOVER_PRESSED]
+	if _art != null:
+		_draw_art(down)
+	else:
+		_draw_code_button(down)
+
+
+## Painted body, sunk by ART_SINK and darkened while pressed; label and triangle on top.
+func _draw_art(down: bool) -> void:
+	var body_h := size.y - ART_SINK
+	var y := ART_SINK if down else 0.0
+	var tint := ART_PRESSED_TINT if down else Color.WHITE
+	draw_texture_rect(_art, Rect2(0.0, y, size.x, body_h), false, tint)
+	_draw_content(size.x, y, body_h)
+
+
+func _draw_code_button(down: bool) -> void:
 	var w := size.x
 	var body_h := size.y - EDGE
-	var down := get_draw_mode() in [DRAW_PRESSED, DRAW_HOVER_PRESSED]
 	var y := SINK if down else 0.0
 	draw_style_box(_plate, Rect2(0.0, EDGE, w, body_h))
 	draw_style_box(_face, Rect2(0.0, y, w, body_h))
@@ -64,6 +88,18 @@ func _draw() -> void:
 	var shade_h := body_h * SHADE_FRAC
 	draw_style_box(_shade, Rect2(pad, y + body_h - pad - shade_h, w - pad * 2.0, shade_h))
 	_draw_content(w, y, body_h)
+
+
+## Loads the painted body if it exists and sizes the button to its aspect ratio.
+func _load_art() -> void:
+	if not ResourceLoader.exists(ART_PATH):
+		return
+	_art = load(ART_PATH)
+	if _art == null:
+		return
+	var h := ART_W * float(_art.get_height()) / float(_art.get_width())
+	custom_minimum_size = Vector2(ART_W, h + ART_SINK)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func _build_styles() -> void:
