@@ -15,6 +15,7 @@ extends CanvasLayer
 ## the heart box narrower than it is tall. BANNER_DOWN pushes the whole row a little lower (more space under the top bar).
 ## The Play button sits right above the NavBar, centred, on every tab (PLAY_W wide); it emits `play_pressed`.
 ## The NavBar is outside the margin, so it spans the full screen width and touches the bottom edge.
+## The scrolling screen's holder fills the free height, so a screen can centre its content vertically (home tab).
 
 signal play_pressed
 
@@ -68,6 +69,7 @@ func build(parent: Node) -> void:
 	col.add_child(_scroll)
 	var holder := VBoxContainer.new()
 	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(holder)
 	for id in IDS:
 		var s: Control = _make(id)
