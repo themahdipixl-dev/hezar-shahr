@@ -1,13 +1,13 @@
 class_name MenuBackground
 extends RefCounted
-## Full-screen main menu background: the painted blue scales image, scaled to cover the screen (the sides or the
+## Full-screen main menu background: the painted blue fabric image, scaled to cover the screen (the sides or the
 ## top/bottom are cropped, the picture is never stretched), with a dark dim over it and a black fade at the top and
 ## bottom edges. Falls back to the UiTheme gradient if the image is missing (the dim and fades are still added).
 ## Only builds the background node; it holds no menu content and no layout.
 ## To change the picture: put the new image in assets/ui/background/ and change ART. In the Import dock turn
 ## **Mipmaps > Generate** on for it (it is drawn smaller than its size).
 
-const ART := "res://assets/ui/background/blue_puffy_scales.png"
+const ART := "res://assets/ui/background/blue_fabric_mono.png"
 
 ## Even dark layer over the whole picture. Alpha 0 = no dim, 1 = black.
 const DIM_COLOR := Color(0, 0, 0, 0.25)
