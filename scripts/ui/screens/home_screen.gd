@@ -2,12 +2,14 @@ class_name HomeScreen
 extends VBoxContainer
 ## Home tab: the city diorama in the middle (`HomeDiorama`, city from `season.city` in `data/menu_demo.json`), lifted up by `LIFT`.
 ## The `play_pressed` signal is kept because MainMenu connects to it; nothing emits it until a Play button is added again.
+## LIFT is tuned together with MainMenu.PLAY_LIFT: raising the Play button by d shrinks this screen by d, which moves the
+## centred diorama up by d/2, so LIFT is lowered by d/2 to keep the diorama where it was.
 
 @warning_ignore("unused_signal")
 signal play_pressed
 
 const DEFAULT_CITY := "tehran"
-const LIFT := 30.0    ## how far the diorama sits above the exact middle (design units); bigger = higher
+const LIFT := 24.0    ## how far the diorama sits above the exact middle (design units); bigger = higher
 
 
 func _init() -> void:

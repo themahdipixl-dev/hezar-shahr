@@ -13,8 +13,10 @@ extends CanvasLayer
 ## The banner row is an HBox: `heart_card` (left, a tall box as high as the ticket) and the BattlePassBanner (right, the rest).
 ## Their widths are HEART_RATIO : BANNER_RATIO. A bigger BANNER_RATIO makes the ticket bigger (and taller), but keep
 ## the heart box narrower than it is tall. BANNER_DOWN pushes the whole row a little lower (more space under the top bar).
-## The Play button (`PlayButton`, stylized 3D) sits above the NavBar, centred, on every tab, lifted PLAY_LIFT units off the nav bar;
+## The Play button (`PlayButton`, stylized 3D) sits above the NavBar, centred, lifted PLAY_LIFT units off the nav bar;
 ## it emits `play_pressed`. Its look and size are in `play_button.gd`.
+## Only the TopBar (level, coins, gems) stays on every tab. The banner row and the Play button belong to the home tab
+## and are hidden on all other tabs (see _show), so they do not carry over into the other pages.
 ## The NavBar is outside the margin, so it spans the full screen width and touches the bottom edge.
 ## The scrolling screen's holder fills the free height, so a screen can centre its content vertically (home tab).
 
@@ -24,12 +26,13 @@ const DESIGN_W := 430.0
 const DESIGN_H := 760.0
 const MAX_SCALE := 3.0
 const IDS := ["shop", "cards", "home", "leaders", "clan"]
+const HOME_ID := "home"
 const FADE := 0.22
 const BANNER_RATIO := 0.86
 const HEART_RATIO := 0.14
 const BANNER_GAP := 8
 const BANNER_DOWN := 4       ## extra space above the banner row (design units)
-const PLAY_LIFT := 48.0      ## space under the Play button, above the NavBar (design units); bigger = button sits higher
+const PLAY_LIFT := 60.0      ## space under the Play button, above the NavBar (design units); bigger = button sits higher
 
 var top := TopBar.new()
 var pass_banner := BattlePassBanner.new()
@@ -39,6 +42,8 @@ var nav := NavBar.new()
 var _root: Control
 var _margin: MarginContainer
 var _scroll: ScrollContainer
+var _banner_row: Control
+var _play_holder: Control
 var _screens := {}
 var _last := ""
 var _fade: Tween
@@ -62,7 +67,8 @@ func build(parent: Node) -> void:
 	col.add_theme_constant_override("separation", 8)
 	_margin.add_child(col)
 	col.add_child(top)
-	col.add_child(_make_banner_row())
+	_banner_row = _make_banner_row()
+	col.add_child(_banner_row)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -76,7 +82,8 @@ func build(parent: Node) -> void:
 		s.visible = false
 		holder.add_child(s)
 		_screens[id] = s
-	col.add_child(_make_play_button())
+	_play_holder = _make_play_button()
+	col.add_child(_play_holder)
 	outer.add_child(nav)
 	nav.selected.connect(_show)
 	get_viewport().size_changed.connect(_fit)
@@ -147,6 +154,10 @@ func _make(id: String) -> Control:
 func _show(id: String) -> void:
 	for k in _screens:
 		_screens[k].visible = (k == id)
+	## Only the top bar stays on every tab; the banner row and the Play button live on the home tab only.
+	var on_home := (id == HOME_ID)
+	_banner_row.visible = on_home
+	_play_holder.visible = on_home
 	_scroll.scroll_vertical = 0
 	nav.select(id)
 	var s: Control = _screens.get(id)
