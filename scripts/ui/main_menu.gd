@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Full-screen main menu: TopBar + (HeartCard | BattlePassBanner) + one screen at a time + Play button + NavBar. Opaque, drawn over the game.
 ## Game calls build(), open(), close() and listens to `play_pressed`.
 ## Add a screen: make scripts/ui/screens/<x>_screen.gd, add it to NavBar.TABS and to _make().
+## A tapped card in the Cards tab opens a CardProfile page over the whole menu (see _open_profile).
 ##
 ## Size space: every size in scripts/ui/ (fonts, icons, paddings) is written for a phone about
 ## DESIGN_W (430) units wide, like the HTML prototype. The game viewport is 720 wide, so the menu
@@ -47,6 +48,7 @@ var _play_holder: Control
 var _screens := {}
 var _last := ""
 var _fade: Tween
+var _profile: CardProfile
 
 
 func build(parent: Node) -> void:
@@ -99,6 +101,8 @@ func open(id := "home") -> void:
 
 
 func close() -> void:
+	if is_instance_valid(_profile):
+		_profile.queue_free()
 	visible = false
 
 
@@ -141,7 +145,9 @@ func _make(id: String) -> Control:
 		"shop":
 			return ShopScreen.new()
 		"cards":
-			return CardsScreen.new()
+			var c := CardsScreen.new()
+			c.card_opened.connect(_open_profile)
+			return c
 		"leaders":
 			return LeadersScreen.new()
 		"clan":
@@ -149,6 +155,14 @@ func _make(id: String) -> Control:
 	var h := HomeScreen.new()
 	h.play_pressed.connect(func() -> void: play_pressed.emit())
 	return h
+
+
+## Card profile page over the whole menu (top bar and nav bar included). One at a time.
+func _open_profile(card: Dictionary) -> void:
+	if is_instance_valid(_profile):
+		return
+	_profile = CardProfile.make(card)
+	_root.add_child(_profile)
 
 
 func _show(id: String) -> void:

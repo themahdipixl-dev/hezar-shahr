@@ -16,10 +16,10 @@
 	],
 	"offer": {"icon": "chest", "title": "پیشنهاد ویژه امروز", "price": 29000, "currency": "toman"},
 	"cards": [
-		{"icon": "bomb", "name": "آرش", "progress": 0.7},
-		{"icon": "wild", "name": "رستم", "art": "rostam", "progress": 0.4},
-		{"icon": "slow", "name": "سیمرغ", "progress": 0.2},
-		{"icon": "back", "name": "زروان", "progress": 0.55},
+		{"id": "arash", "icon": "bomb", "name": "آرش", "progress": 0.7},
+		{"id": "rostam", "icon": "wild", "name": "رستم", "art": "rostam", "progress": 0.4},
+		{"id": "simorgh", "icon": "slow", "name": "سیمرغ", "progress": 0.2},
+		{"id": "zarvan", "icon": "back", "name": "زروان", "progress": 0.55},
 		{"icon": "lock", "name": "اصفهان", "locked": true},
 		{"icon": "lock", "name": "شیراز", "locked": true}
 	],
