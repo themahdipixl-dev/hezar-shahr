@@ -1,38 +1,64 @@
 class_name CardProfile
 extends Control
-## Card profile page (پرونده‌ی کارت): big card picture, name, title, origin, ability and story chapters.
-## Each story chapter opens when the card's progress reaches its `at` value, so levelling a card reveals its story.
-## Opened by MainMenu when a card tile is tapped; closes on the back button or a tap outside the page.
-## Display only: no game rules, no saving. Texts come from CardProfiles (data/card_profiles.json).
+## Card popup (پاپ‌آپ کارت): dimmed screen + one chunky 3D panel with the card picture, a slot for the
+## character art / animation (`character_slot`, empty placeholder for now), name, three tabs
+## (توانایی / روایت / مشخصات) and the page of the active tab. Swipe sideways on the page or tap a tab to change page.
+## Opened by MainMenu when a card tile is tapped; closes on a tap outside the panel.
+## Design reference: the HTML mockup "ورق‌های شاهنامه". The pages themselves are built by CardProfilePages.
+## Display only: no game rules, no saving.
 
 signal closed
 
 const DIM := Color(0, 0, 0, 0.62)
-const MARGIN_SIDE := 14
-const MARGIN_TOP := 24
-const MARGIN_BOTTOM := 24
-const GAP := 12
-const ART_PX := 150.0
-const ICON_PX := 110.0
-const ABILITY_ICON_PX := 52.0
-const LOCK_ICON_PX := 30.0
-const NAME_SIZE := 34
-const TITLE_SIZE := 18
-const ORIGIN_SIZE := 14
-const HEAD_SIZE := 20
-const BODY_SIZE := 15
-const SMALL_SIZE := 13
-const BUTTON_SIZE := 22
-const MUTED := Color("aab4e0")
+const MARGIN_SIDE := 24
+const MARGIN_TOP := 80
+const MARGIN_BOTTOM := 80
+const PANEL_FACE := Color("1f3180")
+const PANEL_RADIUS := 22
+const PANEL_EDGE_H := 8
+const PANEL_PAD := 14
+const GAP := 10
+const PICTURE_PX := 90.0
+const ICON_PX := 80.0
+const SLOT_TEXT := "جای آرت یا انیمیشن\nشخصیت"
+const SLOT_SIZE := 13
+const NAME_SIZE := 36
+const TITLE_SIZE := 17
+const ORIGIN_SIZE := 13
 const ORIGIN_COLOR := Color("8fd8d5")
-const LOCKED_ALPHA := 0.6
-const UNLOCK_EPS := 0.001
+const TAB_SIZE := 16
+const TAB_H_ON := 44.0
+const TAB_H_OFF := 40.0
+const TAB_GAP := 4
+const TAB_RADIUS := 14
+const TAB_ON_EDGE := 4
+const TAB_OFF_FACE := Color("16245c")
+const TAB_OFF_TEXT := Color("b8c2f0")
+const BODY_RADIUS := 14
+const BODY_EDGE_H := 4
+const BODY_PAD := 12
+## Sideways drag on the page (design units) that counts as a swipe, and how much more sideways than vertical it must be.
+const SWIPE_MIN := 40.0
+const SWIPE_RATIO := 1.5
 const FADE := 0.18
-const CLOSE_TEXT := "بازگشت"
-const ABILITY_LABEL := "توانایی"
-const STORY_LABEL := "روایت"
-const PROGRESS_LABEL := "پیشرفت کارت: %s٪"
-const LOCKED_HINT := "با رسیدن پیشرفت کارت به %s٪ باز می‌شود"
+const PAGE_FADE := 0.14
+const POP_FROM := 0.9
+const POP_TIME := 0.22
+## [page id (see CardProfilePages), tab label]. The first tab is on the right (Persian reads right to left).
+const TABS := [["ability", "توانایی"], ["story", "روایت"], ["stats", "مشخصات"]]
+
+## Empty box next to the card picture: add the character art or animation node here later.
+var character_slot: PanelContainer
+
+var _card: Dictionary
+var _profile: Dictionary
+var _page := 0
+var _holder: MarginContainer
+var _body: PanelContainer
+var _scroll: ScrollContainer
+var _tabs: Array[Button] = []
+var _swiping := false
+var _swipe_from := Vector2.ZERO
 
 
 ## `card` = one entry of the `cards` list in data/menu_demo.json (needs `id`, `name`, `progress`, `art` or `icon`).
@@ -44,18 +70,50 @@ static func make(card: Dictionary) -> CardProfile:
 
 func _ready() -> void:
 	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, FADE)
+	await get_tree().process_frame
+	if is_inside_tree():
+		_pop_in()
 
 
 func setup(card: Dictionary) -> void:
+	_card = card
+	_profile = CardProfiles.get_profile(str(card.get("id", "")))
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_dim())
-	add_child(_page(card, CardProfiles.get_profile(str(card.get("id", "")))))
+	_holder = _make_holder()
+	add_child(_holder)
+	_show_page()
 
 
 func close() -> void:
 	closed.emit()
 	queue_free()
+
+
+## Swipe on the page area. Seen before the GUI, never consumed, so scrolling the page still works.
+func _input(e: InputEvent) -> void:
+	var b := e as InputEventMouseButton
+	if b == null or b.button_index != MOUSE_BUTTON_LEFT or _body == null:
+		return
+	var p := (_body.make_input_local(b) as InputEventMouseButton).position
+	if b.pressed:
+		_swiping = Rect2(Vector2.ZERO, _body.size).has_point(p)
+		_swipe_from = p
+		return
+	if not _swiping:
+		return
+	_swiping = false
+	var d := p - _swipe_from
+	if absf(d.x) >= SWIPE_MIN and absf(d.x) > absf(d.y) * SWIPE_RATIO:
+		_go(_page + (1 if d.x > 0.0 else -1))
+
+
+func _pop_in() -> void:
+	_holder.pivot_offset = size / 2.0
+	_holder.scale = Vector2(POP_FROM, POP_FROM)
+	var t := create_tween().set_parallel(true)
+	t.tween_property(self, "modulate:a", 1.0, FADE)
+	t.tween_property(_holder, "scale", Vector2.ONE, POP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _dim() -> ColorRect:
@@ -72,130 +130,154 @@ func _on_dim_input(e: InputEvent) -> void:
 		close()
 
 
-## The page: a card-style panel with the scrolling content and the back button under it.
-func _page(card: Dictionary, profile: Dictionary) -> Control:
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_theme_constant_override("margin_left", MARGIN_SIDE)
-	margin.add_theme_constant_override("margin_right", MARGIN_SIDE)
-	margin.add_theme_constant_override("margin_top", MARGIN_TOP)
-	margin.add_theme_constant_override("margin_bottom", MARGIN_BOTTOM)
-	var panel := UiWidgets.panel(UiTheme.card())
-	margin.add_child(panel)
-	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", GAP)
-	panel.add_child(outer)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.add_child(_content(card, profile))
-	outer.add_child(scroll)
-	var back := UiWidgets.button(CLOSE_TEXT, "green", "", BUTTON_SIZE)
-	back.pressed.connect(close)
-	outer.add_child(back)
-	return margin
-
-
-func _content(card: Dictionary, profile: Dictionary) -> Control:
+## The panel (inside margins, so a tap outside it reaches the dim and closes the popup).
+func _make_holder() -> MarginContainer:
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_theme_constant_override("margin_left", MARGIN_SIDE)
+	m.add_theme_constant_override("margin_right", MARGIN_SIDE)
+	m.add_theme_constant_override("margin_top", MARGIN_TOP)
+	m.add_theme_constant_override("margin_bottom", MARGIN_BOTTOM)
+	var panel := UiWidgets.panel(UiTheme.box(PANEL_FACE, UiTheme.NAVY, PANEL_RADIUS, PANEL_EDGE_H, PANEL_PAD))
+	m.add_child(panel)
 	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", GAP)
-	col.add_child(_header(card, profile))
-	var ability: Dictionary = profile.get("ability", {})
-	if not ability.is_empty():
-		col.add_child(_ability(ability))
-	var chapters: Array = profile.get("chapters", [])
-	if not chapters.is_empty():
-		col.add_child(_text(STORY_LABEL, HEAD_SIZE, UiTheme.GOLD, true))
-		var progress := float(card.get("progress", 0.0))
-		for raw in chapters:
-			col.add_child(_chapter(raw, progress))
-	return col
+	panel.add_child(col)
+	col.add_child(_header())
+	col.add_child(_name_block())
+	col.add_child(_tabs_and_body())
+	return m
 
 
-## Name, title, origin and progress on the left, the card picture on the right.
-func _header(card: Dictionary, profile: Dictionary) -> Control:
+## Character slot on the left, card picture on the right.
+func _header() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", GAP)
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	info.add_theme_constant_override("separation", 4)
-	info.add_child(_text(str(card.get("name", "")), NAME_SIZE, UiTheme.GOLD, true))
-	var title := str(profile.get("title", ""))
-	if title != "":
-		info.add_child(_text(title, TITLE_SIZE, UiTheme.CREAM, true))
-	var origin := str(profile.get("origin", ""))
-	if origin != "":
-		info.add_child(_text(origin, ORIGIN_SIZE, ORIGIN_COLOR))
-	info.add_child(_progress(float(card.get("progress", 0.0))))
-	row.add_child(info)
-	row.add_child(_picture(card))
+	row.add_child(_character_slot())
+	row.add_child(_picture())
 	return row
 
 
-func _picture(card: Dictionary) -> Control:
-	var art := str(card.get("art", ""))
+func _character_slot() -> Control:
+	character_slot = UiWidgets.panel(UiTheme.slot())
+	character_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var l := CardProfilePages.text_label(SLOT_TEXT, SLOT_SIZE, CardProfilePages.MUTED)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	character_slot.add_child(l)
+	return character_slot
+
+
+func _picture() -> Control:
+	var art := str(_card.get("art", ""))
 	var pic: Control
 	if art != "":
-		pic = CardArt.make(art, ART_PX)
+		pic = CardArt.make(art, PICTURE_PX)
 	else:
-		pic = UiWidgets.icon(str(card.get("icon", "")), ICON_PX)
-	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pic = UiWidgets.icon(str(_card.get("icon", "")), ICON_PX)
+	pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	return pic
 
 
-func _progress(frac: float) -> Control:
+func _name_block() -> Control:
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
-	v.add_child(_text(PROGRESS_LABEL % UiTheme.fa(roundi(frac * 100.0)), SMALL_SIZE, MUTED))
-	v.add_child(UiWidgets.progress(frac))
+	v.add_theme_constant_override("separation", 2)
+	v.add_child(CardProfilePages.text_label(str(_card.get("name", "")), NAME_SIZE, UiTheme.GOLD, true))
+	var title := str(_profile.get("title", ""))
+	if title != "":
+		v.add_child(CardProfilePages.text_label(title, TITLE_SIZE, UiTheme.CREAM, true))
+	var origin := str(_profile.get("origin", ""))
+	if origin != "":
+		v.add_child(CardProfilePages.text_label(origin, ORIGIN_SIZE, ORIGIN_COLOR))
 	return v
 
 
-func _ability(a: Dictionary) -> Control:
-	var box := UiWidgets.panel(UiTheme.slot())
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", GAP)
-	box.add_child(row)
+## Tab row sitting directly on the page box, so the active tab and the page share one face colour.
+func _tabs_and_body() -> Control:
 	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 2)
-	v.add_child(_text(ABILITY_LABEL, SMALL_SIZE, MUTED))
-	v.add_child(_text(str(a.get("name", "")), HEAD_SIZE, UiTheme.GOLD, true))
-	v.add_child(_text(str(a.get("desc", "")), BODY_SIZE))
-	row.add_child(v)
-	row.add_child(UiWidgets.icon(str(a.get("icon", "")), ABILITY_ICON_PX))
-	return box
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 0)
+	v.add_child(_tab_row())
+	v.add_child(_page_box())
+	return v
 
 
-## One story chapter: its text if the card's progress reached `at`, else a dimmed box with a lock and the percent needed.
-func _chapter(ch: Dictionary, progress: float) -> Control:
-	var box := UiWidgets.panel(UiTheme.slot())
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 4)
-	var need := float(ch.get("at", 0.0))
-	if progress + UNLOCK_EPS >= need:
-		v.add_child(_text(str(ch.get("title", "")), TITLE_SIZE, UiTheme.GOLD, true))
-		v.add_child(_text(str(ch.get("text", "")), BODY_SIZE))
-		box.add_child(v)
-		return box
-	v.add_child(_text(str(ch.get("title", "")), TITLE_SIZE, MUTED))
-	v.add_child(_text(LOCKED_HINT % UiTheme.fa(roundi(need * 100.0)), SMALL_SIZE, MUTED))
+func _tab_row() -> Control:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", GAP)
-	row.add_child(v)
-	row.add_child(UiWidgets.icon("lock", LOCK_ICON_PX))
-	box.add_child(row)
-	box.modulate = Color(1, 1, 1, LOCKED_ALPHA)
-	return box
+	row.add_theme_constant_override("separation", TAB_GAP)
+	_tabs.resize(TABS.size())
+	for i in range(TABS.size() - 1, -1, -1):
+		_tabs[i] = _tab_button(i)
+		row.add_child(_tabs[i])
+	return row
 
 
-## Right-aligned wrapping label (Persian text).
-func _text(text: String, size: int, color := UiTheme.CREAM, outlined := false) -> Label:
-	var l := UiWidgets.label(text, size, color, HORIZONTAL_ALIGNMENT_RIGHT, outlined)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return l
+func _tab_button(i: int) -> Button:
+	var b := Button.new()
+	b.text = str(TABS[i][1])
+	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_SHRINK_END
+	b.add_theme_font_size_override("font_size", TAB_SIZE)
+	var f := UiTheme.font()
+	if f != null:
+		b.add_theme_font_override("font", f)
+	b.pressed.connect(_go.bind(i))
+	return b
+
+
+func _page_box() -> Control:
+	var s := UiTheme.box(UiTheme.PANEL, UiTheme.NAVY, 0, BODY_EDGE_H, BODY_PAD)
+	s.corner_radius_bottom_left = BODY_RADIUS
+	s.corner_radius_bottom_right = BODY_RADIUS
+	_body = UiWidgets.panel(s)
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.add_child(_scroll)
+	return _body
+
+
+func _go(i: int) -> void:
+	var n := clampi(i, 0, TABS.size() - 1)
+	if n == _page:
+		return
+	_page = n
+	_show_page()
+
+
+## Replace the page content with the active tab's page, restyle the tabs, fade the page in.
+func _show_page() -> void:
+	for c in _scroll.get_children():
+		_scroll.remove_child(c)
+		c.queue_free()
+	_scroll.add_child(CardProfilePages.build(str(TABS[_page][0]), _card, _profile))
+	_scroll.scroll_vertical = 0
+	_style_tabs()
+	_scroll.modulate.a = 0.0
+	create_tween().tween_property(_scroll, "modulate:a", 1.0, PAGE_FADE)
+
+
+func _style_tabs() -> void:
+	for i in _tabs.size():
+		var on := (i == _page)
+		var b := _tabs[i]
+		var st := _tab_style(on)
+		for k in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(k, st)
+		var ink := UiTheme.GOLD if on else TAB_OFF_TEXT
+		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(c, ink)
+		b.custom_minimum_size.y = TAB_H_ON if on else TAB_H_OFF
+
+
+## Active tab: same face as the page, gold line on top. Others: darker and lower.
+func _tab_style(on: bool) -> StyleBoxFlat:
+	var s := UiTheme.flat(UiTheme.PANEL if on else TAB_OFF_FACE, TAB_RADIUS)
+	s.corner_radius_bottom_left = 0
+	s.corner_radius_bottom_right = 0
+	if on:
+		s.border_width_top = TAB_ON_EDGE
+		s.border_color = UiTheme.GOLD
+	return s
