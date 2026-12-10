@@ -40,6 +40,7 @@ const TAB_OFF_FACE := Color("16245c")
 const TAB_OFF_TEXT := Color("b8c2f0")
 const BODY_RADIUS := 14
 const BODY_EDGE_H := 4
+## Top and bottom padding of the page box. It has no side padding: the page's boxes run edge to edge (see CardProfilePages).
 const BODY_PAD := 12
 ## Sideways drag on the page (design units) that counts as a swipe, and how much more sideways than vertical it must be.
 const SWIPE_MIN := 40.0
@@ -252,8 +253,11 @@ func _tab_button(i: int) -> Button:
 	return b
 
 
+## The page box: no side padding, so the boxes inside run edge to edge (CardProfilePages insets text and bars itself).
 func _page_box() -> Control:
 	var s := UiTheme.box(UiTheme.PANEL, UiTheme.NAVY, 0, BODY_EDGE_H, BODY_PAD)
+	s.content_margin_left = 0
+	s.content_margin_right = 0
 	s.corner_radius_bottom_left = BODY_RADIUS
 	s.corner_radius_bottom_right = BODY_RADIUS
 	_body = UiWidgets.panel(s)
