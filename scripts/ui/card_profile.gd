@@ -1,8 +1,8 @@
 class_name CardProfile
 extends Control
-## Card popup (پاپ‌آپ کارت): dimmed screen + one chunky 3D panel with the card picture, a slot for the
-## character art / animation (`character_slot`: the card's CharacterArt if it has a file, else placeholder text), name, three tabs
-## (توانایی / روایت / مشخصات) and the page of the active tab. Swipe sideways on the page or tap a tab to change page.
+## Card popup (پاپ‌آپ کارت): dimmed screen + one chunky 3D panel. Top: the character art on the left (`character_slot`: the card's
+## CharacterArt, no frame, hanging down behind the tab row; else placeholder text) and on the right the card picture with the name
+## under it. Below: three tabs (توانایی / روایت / مشخصات) and the page of the active tab. Swipe sideways on the page or tap a tab to change page.
 ## Opened by MainMenu when a card tile is tapped; closes on a tap outside the panel.
 ## Design reference: the HTML mockup "ورق‌های شاهنامه". The pages themselves are built by CardProfilePages.
 ## Display only: no game rules, no saving.
@@ -20,6 +20,8 @@ const PANEL_PAD := 14
 const GAP := 10
 const PICTURE_PX := 90.0
 const ICON_PX := 80.0
+## Width of the right column (card picture + name); the character art gets the rest of the row.
+const SIDE_W := 110.0
 const SLOT_TEXT := "جای آرت یا انیمیشن\nشخصیت"
 const SLOT_SIZE := 13
 const NAME_SIZE := 36
@@ -47,7 +49,7 @@ const POP_TIME := 0.22
 ## [page id (see CardProfilePages), tab label]. The first tab is on the right (Persian reads right to left).
 const TABS := [["ability", "توانایی"], ["story", "روایت"], ["stats", "مشخصات"]]
 
-## Box next to the card picture: holds the character art (CharacterArt) or, without a file, a placeholder text. Animation can go here later.
+## Left part of the top row: holds the character art (CharacterArt, no frame) or, without a file, a placeholder text. Animation can go here later.
 var character_slot: PanelContainer
 
 var _card: Dictionary
@@ -145,34 +147,43 @@ func _make_holder() -> MarginContainer:
 	col.add_theme_constant_override("separation", GAP)
 	panel.add_child(col)
 	col.add_child(_header())
-	col.add_child(_name_block())
 	col.add_child(_tabs_and_body())
 	return m
 
 
-## Character slot on the left, card picture on the right.
+## Character slot on the left, card picture and name on the right. Drawn before the tabs, so the tabs cover the art's lower part.
 func _header() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", GAP)
 	row.add_child(_character_slot())
-	row.add_child(_picture())
+	row.add_child(_side_column())
 	return row
 
 
-## The character's art (taller slot) if the card has a file in assets/ui/cards/characters/, else the placeholder text.
+## The character's art (no frame) if the card has a file in assets/ui/cards/characters/, else a framed box with the placeholder text.
 func _character_slot() -> Control:
-	character_slot = UiWidgets.panel(UiTheme.slot())
-	character_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var art := CharacterArt.make(str(_card.get("id", "")))
 	if art != null:
-		character_slot.custom_minimum_size.y = CharacterArt.SLOT_H
+		character_slot = UiWidgets.panel(StyleBoxEmpty.new())
 		character_slot.add_child(art)
-		return character_slot
-	var l := CardProfilePages.text_label(SLOT_TEXT, SLOT_SIZE, CardProfilePages.MUTED)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	character_slot.add_child(l)
+	else:
+		character_slot = UiWidgets.panel(UiTheme.slot())
+		var l := CardProfilePages.text_label(SLOT_TEXT, SLOT_SIZE, CardProfilePages.MUTED)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		character_slot.add_child(l)
+	character_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return character_slot
+
+
+## Right column: card picture on top, name / title / origin right under it.
+func _side_column() -> Control:
+	var v := VBoxContainer.new()
+	v.custom_minimum_size.x = SIDE_W
+	v.add_theme_constant_override("separation", GAP)
+	v.add_child(_picture())
+	v.add_child(_name_block())
+	return v
 
 
 func _picture() -> Control:
@@ -182,7 +193,7 @@ func _picture() -> Control:
 		pic = CardArt.make(art, PICTURE_PX)
 	else:
 		pic = UiWidgets.icon(str(_card.get("icon", "")), ICON_PX)
-	pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_END
 	return pic
 
 
@@ -209,6 +220,7 @@ func _tabs_and_body() -> Control:
 	return v
 
 
+## The tabs on a strip in the panel's face colour: it hides the character art behind the row (also in the gaps and rounded corners).
 func _tab_row() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", TAB_GAP)
@@ -216,7 +228,11 @@ func _tab_row() -> Control:
 	for i in range(TABS.size() - 1, -1, -1):
 		_tabs[i] = _tab_button(i)
 		row.add_child(_tabs[i])
-	return row
+	var face := StyleBoxFlat.new()
+	face.bg_color = PANEL_FACE
+	var strip := UiWidgets.panel(face)
+	strip.add_child(row)
+	return strip
 
 
 func _tab_button(i: int) -> Button:
