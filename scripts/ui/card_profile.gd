@@ -1,7 +1,7 @@
 class_name CardProfile
 extends Control
 ## Card popup (پاپ‌آپ کارت): dimmed screen + one chunky 3D panel with the card picture, a slot for the
-## character art / animation (`character_slot`, empty placeholder for now), name, three tabs
+## character art / animation (`character_slot`: the card's CharacterArt if it has a file, else placeholder text), name, three tabs
 ## (توانایی / روایت / مشخصات) and the page of the active tab. Swipe sideways on the page or tap a tab to change page.
 ## Opened by MainMenu when a card tile is tapped; closes on a tap outside the panel.
 ## Design reference: the HTML mockup "ورق‌های شاهنامه". The pages themselves are built by CardProfilePages.
@@ -47,7 +47,7 @@ const POP_TIME := 0.22
 ## [page id (see CardProfilePages), tab label]. The first tab is on the right (Persian reads right to left).
 const TABS := [["ability", "توانایی"], ["story", "روایت"], ["stats", "مشخصات"]]
 
-## Empty box next to the card picture: add the character art or animation node here later.
+## Box next to the card picture: holds the character art (CharacterArt) or, without a file, a placeholder text. Animation can go here later.
 var character_slot: PanelContainer
 
 var _card: Dictionary
@@ -159,9 +159,15 @@ func _header() -> Control:
 	return row
 
 
+## The character's art (taller slot) if the card has a file in assets/ui/cards/characters/, else the placeholder text.
 func _character_slot() -> Control:
 	character_slot = UiWidgets.panel(UiTheme.slot())
 	character_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var art := CharacterArt.make(str(_card.get("id", "")))
+	if art != null:
+		character_slot.custom_minimum_size.y = CharacterArt.SLOT_H
+		character_slot.add_child(art)
+		return character_slot
 	var l := CardProfilePages.text_label(SLOT_TEXT, SLOT_SIZE, CardProfilePages.MUTED)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
