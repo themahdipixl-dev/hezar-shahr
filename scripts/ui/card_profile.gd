@@ -2,7 +2,7 @@ class_name CardProfile
 extends Control
 ## Card popup (پاپ‌آپ کارت): dimmed screen + one chunky 3D panel. Top: the character art on the left (`character_slot`: the card's
 ## CharacterArt, no frame, hanging down behind the tab row; else placeholder text) and on the right the card picture with the name
-## under it. Below: three tabs (توانایی / روایت / مشخصات) and the page of the active tab. Swipe sideways on the page or tap a tab to change page.
+## and title under it. Below: three tabs (توانایی / روایت / مشخصات) and the page of the active tab. Swipe sideways on the page or tap a tab to change page.
 ## Opened by MainMenu when a card tile is tapped; closes on a tap outside the panel.
 ## Design reference: the HTML mockup "ورق‌های شاهنامه". The pages themselves are built by CardProfilePages.
 ## Display only: no game rules, no saving.
@@ -21,13 +21,14 @@ const GAP := 10
 const PICTURE_PX := 90.0
 const ICON_PX := 80.0
 ## Width of the right column (card picture + name); the character art gets the rest of the row.
-const SIDE_W := 110.0
+const SIDE_W := 105.0
+## How far the right column is moved left (x) and down (y) from the panel's top right corner.
+const SIDE_SHIFT_X := 12
+const SIDE_SHIFT_Y := 12
 const SLOT_TEXT := "جای آرت یا انیمیشن\nشخصیت"
 const SLOT_SIZE := 13
 const NAME_SIZE := 36
 const TITLE_SIZE := 17
-const ORIGIN_SIZE := 13
-const ORIGIN_COLOR := Color("8fd8d5")
 const TAB_SIZE := 16
 const TAB_H_ON := 44.0
 const TAB_H_OFF := 40.0
@@ -176,14 +177,18 @@ func _character_slot() -> Control:
 	return character_slot
 
 
-## Right column: card picture on top, name / title / origin right under it.
+## Right column: card picture on top, name and title right under it, moved left and down by SIDE_SHIFT_X / SIDE_SHIFT_Y.
 func _side_column() -> Control:
 	var v := VBoxContainer.new()
 	v.custom_minimum_size.x = SIDE_W
 	v.add_theme_constant_override("separation", GAP)
 	v.add_child(_picture())
 	v.add_child(_name_block())
-	return v
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_right", SIDE_SHIFT_X)
+	m.add_theme_constant_override("margin_top", SIDE_SHIFT_Y)
+	m.add_child(v)
+	return m
 
 
 func _picture() -> Control:
@@ -204,9 +209,6 @@ func _name_block() -> Control:
 	var title := str(_profile.get("title", ""))
 	if title != "":
 		v.add_child(CardProfilePages.text_label(title, TITLE_SIZE, UiTheme.CREAM, true))
-	var origin := str(_profile.get("origin", ""))
-	if origin != "":
-		v.add_child(CardProfilePages.text_label(origin, ORIGIN_SIZE, ORIGIN_COLOR))
 	return v
 
 

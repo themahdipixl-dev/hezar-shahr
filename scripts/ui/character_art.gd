@@ -12,8 +12,8 @@ extends RefCounted
 const DIR := "res://assets/ui/cards/characters/"
 const SUFFIX := "_full"
 const EXT := ".webp"
-## Height (px) of the art. Bigger = a bigger character and more of its feet behind the tabs.
-const HEIGHT := 285.0
+## Height (px) of the art. Bigger = a bigger character and more of its legs behind the tabs (its width is limited by the slot).
+const HEIGHT := 330.0
 
 
 ## The art for `card_id` (e.g. "rostam") inside a plain holder that fills the slot, or null if the card has no character file.
