@@ -4,6 +4,8 @@ extends RefCounted
 ## Builders only: no popup logic, no rules. Texts come from the card (data/menu_demo.json) and its
 ## profile (data/card_profiles.json through CardProfiles). A missing key just leaves that part out.
 ## Also owns the shared right-aligned text label (`text_label`) and the muted colour the popup reuses.
+## The boxes (facts, story chapters) run edge to edge in the page (the page box has no side padding);
+## text and bars get TEXT_INSET on both sides through `_inset`.
 
 ## Page ids (CardProfile.TABS uses the same words).
 const ABILITY := "ability"
@@ -20,6 +22,8 @@ const BODY_SIZE := 14
 const SMALL_SIZE := 13
 const FACT_SIZE := 16
 const NOTE_SIZE := 11
+## Side margin of text, icons and bars that are not inside a box.
+const TEXT_INSET := 12
 const MUTED := Color("aab4e0")
 const LOCKED_ALPHA := 0.6
 const UNLOCK_EPS := 0.001
@@ -54,7 +58,7 @@ static func _fill_ability(col: VBoxContainer, profile: Dictionary) -> void:
 	var a: Dictionary = profile.get("ability", {})
 	if a.is_empty():
 		return
-	col.add_child(_ability_head(a))
+	col.add_child(_inset(_ability_head(a)))
 	var facts: Array = a.get("facts", [])
 	if not facts.is_empty():
 		col.add_child(_facts_grid(facts))
@@ -70,12 +74,21 @@ static func _fill_story(col: VBoxContainer, card: Dictionary, profile: Dictionar
 
 static func _fill_stats(col: VBoxContainer, card: Dictionary, profile: Dictionary) -> void:
 	var frac := float(card.get("progress", 0.0))
-	col.add_child(text_label(PROGRESS_LABEL % UiTheme.fa(roundi(frac * 100.0)), SMALL_SIZE, MUTED))
-	col.add_child(UiWidgets.progress(frac))
+	col.add_child(_inset(text_label(PROGRESS_LABEL % UiTheme.fa(roundi(frac * 100.0)), SMALL_SIZE, MUTED)))
+	col.add_child(_inset(UiWidgets.progress(frac)))
 	var stats: Array = profile.get("stats", [])
 	if not stats.is_empty():
 		col.add_child(_facts_grid(stats))
 	_add_note(col, profile)
+
+
+## Wraps something that is not a box (text, icon row, bar) so it keeps TEXT_INSET on both sides.
+static func _inset(c: Control) -> Control:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", TEXT_INSET)
+	m.add_theme_constant_override("margin_right", TEXT_INSET)
+	m.add_child(c)
+	return m
 
 
 ## Ability name and description on the left, its icon on the right.
@@ -155,4 +168,4 @@ static func _chapter(ch: Dictionary, progress: float) -> Control:
 static func _add_note(col: VBoxContainer, profile: Dictionary) -> void:
 	var note := str(profile.get("note", ""))
 	if note != "":
-		col.add_child(text_label(note, NOTE_SIZE, MUTED))
+		col.add_child(_inset(text_label(note, NOTE_SIZE, MUTED)))
