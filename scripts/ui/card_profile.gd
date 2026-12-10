@@ -10,7 +10,8 @@ extends Control
 signal closed
 
 const DIM := Color(0, 0, 0, 0.62)
-const MARGIN_SIDE := 24
+## Side margin of the panel. Keep it at or below the card grid's side margin (about 12), or the edges of the tiles behind show as two bars.
+const MARGIN_SIDE := 10
 const MARGIN_TOP := 80
 const MARGIN_BOTTOM := 80
 const PANEL_FACE := Color("1f3180")
